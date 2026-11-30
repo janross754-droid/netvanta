@@ -3864,4 +3864,49 @@ if(sessionError){console.error('NetVanta session restore failed:',sessionError);
 else if(session?.user){$('sessionDiagnostic').textContent='Login check: saved session restored successfully.';if(!user||user.id!==session.user.id)await enterApp(session.user)}
 else if(!user){const storageAfterRestore=authStorageStatus();$('sessionDiagnostic').textContent=storageAfterRestore==='blocked'?'Login check: Safari is blocking access to saved session storage.':storageAfterRestore==='saved'?'Login check: saved session data exists, but Supabase did not restore it.':'Login check: no saved session was found in this Safari browser.';page('welcomePanel')}
 document.body.classList.remove('session-pending');
-</script></body></html>
+</script>
+<style id="netvanta-admin-mobile-nav-final">
+/* Admin-only mobile navigation polish */
+@media(max-width:680px){
+  body:has(#adminPanel:not(.hidden)) .top{
+    background:linear-gradient(115deg,#073b30 0%,#087f5b 100%)!important;
+  }
+  #adminPanel .admin-mobile-nav{
+    left:12px!important;right:12px!important;
+    bottom:calc(10px + env(safe-area-inset-bottom))!important;
+    min-height:74px!important;height:74px!important;
+    padding:7px!important;gap:6px!important;
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    background:#073b30!important;
+    border:1px solid #176b55!important;border-radius:18px!important;
+    box-shadow:0 12px 30px rgba(3,35,27,.28)!important;
+  }
+  #adminPanel .admin-mobile-nav .admin-nav-item{
+    display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;
+    gap:4px!important;width:100%!important;min-width:0!important;
+    height:58px!important;padding:5px 3px!important;margin:0!important;
+    border:0!important;border-radius:12px!important;
+    background:transparent!important;color:#d6eee6!important;
+    box-shadow:none!important;white-space:nowrap!important;
+    overflow:hidden!important;
+  }
+  #adminPanel .admin-mobile-nav .admin-nav-item span{
+    display:block!important;width:auto!important;margin:0!important;
+    color:#a9d8c8!important;font-size:19px!important;line-height:1!important;
+  }
+  #adminPanel .admin-mobile-nav .admin-nav-item small{
+    display:block!important;color:inherit!important;
+    font-size:10px!important;line-height:1.15!important;
+    font-weight:750!important;white-space:nowrap!important;
+  }
+  #adminPanel .admin-mobile-nav .admin-nav-item.active{
+    background:#dff5eb!important;color:#075b43!important;
+    box-shadow:inset 0 -3px #16a36f!important;
+  }
+  #adminPanel .admin-mobile-nav .admin-nav-item.active span{color:#087f5b!important}
+  #adminPanel{padding-bottom:100px!important}
+}
+</style>
+</body></html>
