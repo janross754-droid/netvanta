@@ -3098,7 +3098,29 @@ async function importCommissionCatalogAdmin(){
  try{
   const {data,error}=await supabase.functions.invoke('kingflexy-standard-catalog?network=MTN',{method:'GET'});
   if(error||!data?.success)throw new Error(data?.error||error?.message||'MTN supplier catalogue unavailable');
-  const bundles=extractCommissionBundles(data.catalogue);
+  const extracted=extractCommissionBundles(data.catalogue);
+  // Some supplier catalogue responses repeat the same package record in nested
+  // groupings. Collapse only exact matches on the supplier identifier and core
+  // package fields; conflicting records remain a hard stop.
+  const bundles=[],byIdentifier=new Map();
+  let repeatedCopies=0;
+  for(const item of extracted){
+   const value=item.value==null?null:String(item.value);
+   const pack=item.pack_id==null?null:String(item.pack_id);
+   if(!value&&!pack){bundles.push(item);continue}
+   const key=JSON.stringify([value,pack]);
+   const core=JSON.stringify({
+    value,pack,price:item.price,
+    family_label:item.family_label,family:item.family,plan:item.plan,category:item.category,
+    size:item.size,amount:item.amount,validity:item.validity
+   });
+   if(byIdentifier.has(key)){
+    if(byIdentifier.get(key)!==core)throw new Error('Conflicting supplier records share the same MTN identifier ('+(value||'no value')+' / '+(pack||'no pack ID')+'). Nothing was imported. The supplier catalogue needs correction.');
+    repeatedCopies++;
+    continue;
+   }
+   byIdentifier.set(key,core);bundles.push(item);
+  }
   const expected={special:5,data:14,social:8,midnight:4,video:10,kokrokoo:1};
   const classify=item=>{
    const s=String(item.family_label||item.family||item.plan||item.category||'').toLowerCase().replace(/[^a-z]/g,'');
@@ -3120,13 +3142,10 @@ async function importCommissionCatalogAdmin(){
   }
   const {data:existingData,error:existingError}=await supabase.from('commission_service_pricing').select('network,service_family,supplier_product_value,supplier_pack_id');
   if(existingError)throw new Error(existingError.message);
-  const existing=existingData||[],inserts=[],duplicates= new Set();
+  const existing=existingData||[],inserts=[];
   for(const item of bundles){
    const value=item.value==null?null:String(item.value),pack=item.pack_id==null?null:String(item.pack_id),cost=Number(item.price);
    if((!value&&!pack)||!Number.isFinite(cost)||cost<0)throw new Error('At least one MTN package is missing its exact supplier identifier or valid price. Nothing was imported.');
-   const key=JSON.stringify([value,pack]);
-   if(duplicates.has(key))throw new Error('Supplier catalogue contains a repeated MTN package identifier. Nothing was imported.');
-   duplicates.add(key);
    const already=existing.some(x=>x.network==='MTN'&&x.service_family==='standard_bundle'&&(x.supplier_product_value||null)===value&&(x.supplier_pack_id||null)===pack);
    if(already)continue;
    const family=String(item.family_label||item.family||item.plan||item.category||'Standard Bundle');
@@ -3138,7 +3157,7 @@ async function importCommissionCatalogAdmin(){
    if(insertError)throw new Error(insertError.message);
   }
   await loadCommissionPricingAdmin();
-  msg.textContent='MTN import verified: '+(inserts.length)+' missing packages added as disabled and unpriced. '+summary+'. Existing entries preserved. Telecel, AT and MTN UP2U were not changed.';
+  msg.textContent='MTN import verified: '+(inserts.length)+' missing packages added as disabled and unpriced. '+summary+'. '+repeatedCopies+' identical repeated supplier record(s) safely collapsed. Existing entries preserved. Telecel, AT and MTN UP2U were not changed.';
  }catch(e){msg.textContent='MTN catalogue audit/import stopped safely: '+(e.message||'Please retry. No package was enabled.')}
  finally{b.disabled=false;b.textContent='Audit / import MTN 42 packages'}
 }
