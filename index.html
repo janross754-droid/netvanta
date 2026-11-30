@@ -3664,6 +3664,7 @@ function initAdminWorkspace(){
  const navItems=[
   ['adminOverviewPanel','▦','Dashboard'],['adminOrdersPanel','▤','Orders'],['adminCustomersPanel','♙','Customers'],
   ['financialOverviewPanel','◈','Wallet & Finances'],['adminBuyDataPanel','⇄','Supplier Management'],
+  ['adminAirtimePanel','◉','Airtime Management'],['adminCommissionPanel','₵','Commission Wallet'],
   ['pricingManagerPanel','◇','Pricing Control'],['profitManagementPanel','↗','Profit Withdrawals'],
   ['adminSupportInboxPanel','✉','Support Messages'],['manualRefundsPanel','↩','Refunds'],
   ['supplierAuditPanel','◷','Supplier Audit'],['integrationReadinessPanel','⌘','Integrations'],
@@ -3685,6 +3686,36 @@ function initAdminWorkspace(){
  const placeholder=(id,title,copy)=>{if($(id))return;const section=document.createElement('section');section.className='panel admin-placeholder-view';section.id=id;section.innerHTML='<div class="head"><div><h2>'+title+'</h2><div class="muted">'+copy+'</div></div></div><div class="notice"><b>Not yet implemented.</b> This destination is restored in the navigation, but no existing data source or approved workflow was found. No settings, reports or account data have been changed.</div>';content.appendChild(section)};
  placeholder('adminReportsPlaceholder','Reports','Reporting and export tools are not currently implemented in the existing application.');
  placeholder('adminSettingsPlaceholder','Settings','No admin settings workflow is currently implemented. Existing payment, supplier and security configuration remains unchanged.');
+ 
+placeholder('adminAirtimePanel','Airtime Management','Monitor the future MTN, Telecel and AT airtime service separately from data bundles.');
+$('adminAirtimePanel').innerHTML=`
+ <div class="head"><div><h2>Airtime Management</h2><div class="muted">MTN, Telecel and AT · Commission Services API</div></div><span class="pill" style="color:#9a6700;border-color:#f2d28a;background:#fff8e8">Awaiting supplier approval</span></div>
+ <div class="notice"><b>Live airtime is not connected yet.</b><br>The Commission Services key has been generated but was awaiting KiNG FLEXY administrator approval at the last confirmed check. No airtime order can be placed or charged from this dashboard yet.</div>
+ <div class="grid">
+  <div class="stat"><small>Supplier API</small><b>Commission Services</b><span>Separate from the existing data API</span></div>
+  <div class="stat"><small>Supported networks</small><b>MTN · Telecel · AT</b><span>Face-value top-ups</span></div>
+  <div class="stat"><small>Customer fee</small><b>GHS 0.00</b><span>Beneficiary receives full face value</span></div>
+  <div class="stat"><small>Order status</small><b>Not connected</b><span>Live history will appear after integration</span></div>
+ </div>
+ <h3 style="font-size:16px;margin:20px 0 8px">Airtime transaction history</h3>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Network</th><th>Beneficiary</th><th>Face value</th><th>Status</th><th>Reference</th></tr></thead><tbody><tr><td colspan="6" class="empty">No Commission Services airtime records are connected yet.</td></tr></tbody></table></div>
+ <div class="notice" style="margin-top:14px">After approval, this section will be connected to the airtime order endpoint and status lookup. We'll use unique idempotency references, prevent duplicate customer debits, and reconcile supplier refunds before showing final outcomes.</div>
+`;
+placeholder('adminCommissionPanel','Commission Wallet','Track KiNG FLEXY commission earnings separately from NetVanta business profit and customer funds.');
+$('adminCommissionPanel').innerHTML=`
+ <div class="head"><div><h2>Commission Wallet</h2><div class="muted">KiNG FLEXY commission earnings · separate from the main supplier wallet</div></div><span class="pill" style="color:#9a6700;border-color:#f2d28a;background:#fff8e8">Not connected</span></div>
+ <div class="notice"><b>No commission balance is being reported yet.</b><br>The Commission Services key must first be approved and connected securely. This screen deliberately does not estimate or invent a balance.</div>
+ <div class="grid">
+  <div class="stat"><small>Available commission</small><b>Not yet available</b><span>Awaiting authenticated balance source</span></div>
+  <div class="stat"><small>Pending commission</small><b>Not yet available</b><span>Credited only after eligible orders complete</span></div>
+  <div class="stat"><small>Transfers</small><b>Not enabled</b><span>Main/shop wallet transfer workflow not connected</span></div>
+  <div class="stat"><small>Mobile Money withdrawal</small><b>Not enabled</b><span>Requires verified balance and approved payout flow</span></div>
+ </div>
+ <h3 style="font-size:16px;margin:20px 0 8px">Commission activity</h3>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Service</th><th>Order reference</th><th>Commission</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="empty">Commission history will appear after the first completed Commission Services order.</td></tr></tbody></table></div>
+ <div class="notice" style="margin-top:14px">Safety rule: commission is separate from customer wallet liability, supplier float and verified business cash. Transfers and withdrawals will stay disabled until the live balance, transaction history and ownership checks are implemented and tested.</div>
+`;
+
  const settingsPanel=$('adminSettingsPlaceholder');
  settingsPanel.classList.add('admin-settings-view');
  settingsPanel.innerHTML=`
