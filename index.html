@@ -3139,15 +3139,49 @@ async function loadCommissionStandardCatalog(){
  const status=$('commissionCatalogStatus'),cards=$('commissionCatalogCards');
  if(!status||!cards)return;
  status.textContent='Loading '+commissionCatalogNetwork+' Standard Bundles…';cards.innerHTML='';
- const {data,error}=await supabase.functions.invoke('kingflexy-standard-catalog?network='+encodeURIComponent(commissionCatalogNetwork),{method:'GET'});
+ const [{data,error},{data:priceData,error:priceError}]=await Promise.all([
+  supabase.functions.invoke('kingflexy-standard-catalog?network='+encodeURIComponent(commissionCatalogNetwork),{method:'GET'}),
+  supabase.functions.invoke('kingflexy-commission-purchase',{body:{action:'list_prices'}})
+ ]);
  if(error||!data?.success){status.textContent='Could not load the supplier catalogue: '+(data?.error||error?.message||'Please try again.');return false}
  const bundles=extractCommissionBundles(data.catalogue);
  const unique=[...new Map(bundles.map((b,i)=>[String(b.value??b.pack_id??i),b])).values()];
  if(!unique.length){status.textContent='No enabled Standard Bundles were returned for '+commissionCatalogNetwork+'.';return true}
+ const prices=!priceError&&priceData?.success&&Array.isArray(priceData.prices)?priceData.prices:[];
  const familyLabel=b=>String(b.family_label||b.family||b.plan||'Standard Bundle');
  const fmtSize=b=>b.size?String(b.size):b.amount!==undefined?String(b.amount)+' GB':'Package';
- cards.innerHTML=unique.map(b=>'<article class="stat" style="padding:15px"><small>'+esc(familyLabel(b))+'</small><b style="font-size:19px">'+esc(fmtSize(b))+'</b><div class="muted" style="margin-top:6px">'+esc(b.validity||'Validity not specified')+'</div><div style="font-weight:800;margin-top:9px">'+(b.price!==undefined?money(b.price):'Price not supplied')+'</div></article>').join('');
- status.textContent=unique.length+' enabled package'+(unique.length===1?'':'s')+' loaded for '+commissionCatalogNetwork+'. Browse only — checkout is not connected.';
+ cards.innerHTML=unique.map(b=>{
+  const value=String(b.value??''),pack=String(b.pack_id??'');
+  const price=prices.find(p=>p.service_family==='standard_bundle'&&p.network===commissionCatalogNetwork&&String(p.supplier_product_value??'')===value&&String(p.supplier_pack_id??'')===pack);
+  const buy=price?'<div style="font-weight:800;margin-top:9px">GHS '+money(price.retail_price)+'</div><label class="muted" style="display:block;margin-top:10px">Recipient phone<input type="tel" inputmode="tel" maxlength="20" data-cs-phone placeholder="0550200000" style="width:100%;margin-top:5px"></label><button class="btn primary" type="button" data-buy-commission-bundle data-value="'+esc(value)+'" data-pack="'+esc(pack)+'" style="width:100%;margin-top:9px">Buy bundle</button>':'<div class="muted" style="margin-top:9px">Not yet priced for sale</div>';
+  return '<article class="stat" style="padding:15px"><small>'+esc(familyLabel(b))+'</small><b style="font-size:19px">'+esc(fmtSize(b))+'</b><div class="muted" style="margin-top:6px">'+esc(b.validity||'Validity not specified')+'</div>'+buy+'</article>';
+ }).join('');
+ cards.querySelectorAll('[data-buy-commission-bundle]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!user){alert('Please sign in before buying a bundle.');return}
+  const phone=button.closest('article')?.querySelector('[data-cs-phone]')?.value.trim()||'';
+  if(!/^[0-9+ -]{8,20}$/.test(phone)){alert('Enter a valid recipient phone number.');return}
+  if(!confirm('Confirm this '+commissionCatalogNetwork+' bundle for '+phone+'? The displayed price will be deducted from your NetVanta wallet once.'))return;
+  const value=button.dataset.value,pack=button.dataset.pack||'';
+  const storageKey='netvanta-commission:'+user.id+':'+commissionCatalogNetwork+':'+value+':'+pack+':'+phone;
+  let reference='';try{reference=sessionStorage.getItem(storageKey)||''}catch{}
+  if(!reference){reference=crypto.randomUUID();try{sessionStorage.setItem(storageKey,reference)}catch{}}
+  button.disabled=true;button.textContent='Submitting…';
+  try{
+   const {data:result,error:purchaseError}=await supabase.functions.invoke('kingflexy-commission-purchase',{body:{service_family:'standard_bundle',network:commissionCatalogNetwork,value,pack_id:pack||null,phone,reference}});
+   if(purchaseError||!result?.success){
+    const message=result?.error||purchaseError?.message||'Purchase could not be confirmed.';
+    alert(message+(result?.order_id?' Order: '+result.order_id:''));
+    if(result?.success===false&&result?.reconciliation_required){button.textContent='Check My Orders';}
+    return;
+   }
+   try{sessionStorage.removeItem(storageKey)}catch{}
+   alert('Order submitted. Status: '+result.status+'. Reference: '+result.provider_reference);
+   await loadWallet();await loadOrders();
+  }catch(e){alert('Connection interrupted. Check My Orders before trying again; the same checkout reference has been retained.');}
+  finally{if(button.isConnected&&button.textContent!=='Check My Orders'){button.disabled=false;button.textContent='Buy bundle'}}
+ }));
+ const enabledCount=cards.querySelectorAll('[data-buy-commission-bundle]').length;
+ status.textContent=unique.length+' supplier packages loaded for '+commissionCatalogNetwork+'. '+enabledCount+' have an approved NetVanta price and can be purchased.'+(priceError?' Prices could not be loaded; checkout buttons are hidden.':'');
  return true;
 }
 document.querySelectorAll('[data-commission-network]').forEach(b=>b.onclick=()=>{commissionCatalogNetwork=b.dataset.commissionNetwork;document.querySelectorAll('[data-commission-network]').forEach(x=>x.classList.toggle('active',x===b));loadCommissionStandardCatalog()});
