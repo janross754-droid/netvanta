@@ -3094,35 +3094,53 @@ async function saveCommissionPricingAdmin(){
 async function importCommissionCatalogAdmin(){
  if(!user||!isAdmin)return;
  const b=$('importCommissionCatalogAdmin'),msg=$('commissionPricingMsg');
- b.disabled=true;b.textContent='Importing…';msg.textContent='Fetching live Commission Services catalogues. Imported entries will remain disabled and unpriced.';
- let added=0,skipped=0,failed=[];
+ b.disabled=true;b.textContent='Checking MTN catalogue…';msg.textContent='Auditing the supplier MTN catalogue against the 42 packages you confirmed. No prices or checkout settings will be changed.';
  try{
-  const existing=commissionPricingRows.length?commissionPricingRows:(await supabase.from('commission_service_pricing').select('network,service_family,supplier_product_value,supplier_pack_id')).data||[];
-  const inserts=[];
-  for(const network of ['MTN','Telecel','AT']){
-   const {data,error}=await supabase.functions.invoke('kingflexy-standard-catalog?network='+encodeURIComponent(network),{method:'GET'});
-   if(error||!data?.success){failed.push(network+': '+(data?.error||error?.message||'catalogue unavailable'));continue}
-   const bundles=extractCommissionBundles(data.catalogue);
-   for(const item of bundles){
-    const value=item.value==null?null:String(item.value),pack=item.pack_id==null?null:String(item.pack_id);
-    const cost=Number(item.price);
-    if((!value&&!pack)||!Number.isFinite(cost)||cost<0){skipped++;continue}
-    const duplicate=existing.some(x=>x.network===network&&x.service_family==='standard_bundle'&&(x.supplier_product_value||null)===value&&(x.supplier_pack_id||null)===pack)||inserts.some(x=>x.network===network&&x.supplier_product_value===value&&x.supplier_pack_id===pack);
-    if(duplicate){skipped++;continue}
-    const family=String(item.family_label||item.family||item.plan||'Standard Bundle');
-    const size=String(item.size||((item.amount!==undefined)?item.amount+' GB':'Package'));
-    inserts.push({service_family:'standard_bundle',network,supplier_product_value:value,supplier_pack_id:pack,product_label:(network+' '+family+' '+size).slice(0,120),supplier_cost:cost,retail_price:null,is_enabled:false,updated_by:user.id});
-   }
+  const {data,error}=await supabase.functions.invoke('kingflexy-standard-catalog?network=MTN',{method:'GET'});
+  if(error||!data?.success)throw new Error(data?.error||error?.message||'MTN supplier catalogue unavailable');
+  const bundles=extractCommissionBundles(data.catalogue);
+  const expected={special:5,data:14,social:8,midnight:4,video:10,kokrokoo:1};
+  const classify=item=>{
+   const s=String(item.family_label||item.family||item.plan||item.category||'').toLowerCase().replace(/[^a-z]/g,'');
+   if(s.includes('kokrokoo'))return 'kokrokoo';
+   if(s.includes('special'))return 'special';
+   if(s.includes('social'))return 'social';
+   if(s.includes('midnight'))return 'midnight';
+   if(s.includes('video'))return 'video';
+   if(s.includes('data')||s.includes('normal'))return 'data';
+   return 'unclassified';
+  };
+  const counts={special:0,data:0,social:0,midnight:0,video:0,kokrokoo:0,unclassified:0};
+  bundles.forEach(x=>counts[classify(x)]++);
+  const total=Object.values(counts).reduce((a,n)=>a+n,0);
+  const summary=Object.keys(expected).map(k=>k+': '+counts[k]+'/'+expected[k]).join(' · ');
+  if(total!==42||Object.keys(expected).some(k=>counts[k]!==expected[k])||counts.unclassified){
+   msg.textContent='MTN audit only — nothing imported. Supplier package records detected: '+total+'. '+summary+'. Unclassified: '+counts.unclassified+'. The supplier response structure must be reconciled before importing; no other network was touched.';
+   return;
+  }
+  const {data:existingData,error:existingError}=await supabase.from('commission_service_pricing').select('network,service_family,supplier_product_value,supplier_pack_id');
+  if(existingError)throw new Error(existingError.message);
+  const existing=existingData||[],inserts=[],duplicates= new Set();
+  for(const item of bundles){
+   const value=item.value==null?null:String(item.value),pack=item.pack_id==null?null:String(item.pack_id),cost=Number(item.price);
+   if((!value&&!pack)||!Number.isFinite(cost)||cost<0)throw new Error('At least one MTN package is missing its exact supplier identifier or valid price. Nothing was imported.');
+   const key=JSON.stringify([value,pack]);
+   if(duplicates.has(key))throw new Error('Supplier catalogue contains a repeated MTN package identifier. Nothing was imported.');
+   duplicates.add(key);
+   const already=existing.some(x=>x.network==='MTN'&&x.service_family==='standard_bundle'&&(x.supplier_product_value||null)===value&&(x.supplier_pack_id||null)===pack);
+   if(already)continue;
+   const family=String(item.family_label||item.family||item.plan||item.category||'Standard Bundle');
+   const size=String(item.size||((item.amount!==undefined)?item.amount+' GB':'Package'));
+   inserts.push({service_family:'standard_bundle',network:'MTN',supplier_product_value:value,supplier_pack_id:pack,product_label:('MTN '+family+' '+size).slice(0,120),supplier_cost:cost,retail_price:null,is_enabled:false,updated_by:user.id});
   }
   if(inserts.length){
-   const {error}=await supabase.from('commission_service_pricing').insert(inserts);
-   if(error)throw new Error(error.message);
-   added=inserts.length;
+   const {error:insertError}=await supabase.from('commission_service_pricing').insert(inserts);
+   if(insertError)throw new Error(insertError.message);
   }
   await loadCommissionPricingAdmin();
-  msg.textContent='Import complete: '+added+' new disabled package prices added; '+skipped+' existing or incomplete entries skipped.'+(failed.length?' Catalogue issues: '+failed.join(' · '):' Set each retail price before enabling checkout.');
- }catch(e){msg.textContent='Import could not be completed: '+(e.message||'Please retry.')}
- finally{b.disabled=false;b.textContent='Import live supplier catalogue'}
+  msg.textContent='MTN import verified: '+(inserts.length)+' missing packages added as disabled and unpriced. '+summary+'. Existing entries preserved. Telecel, AT and MTN UP2U were not changed.';
+ }catch(e){msg.textContent='MTN catalogue audit/import stopped safely: '+(e.message||'Please retry. No package was enabled.')}
+ finally{b.disabled=false;b.textContent='Audit / import MTN 42 packages'}
 }
 
 $('refreshCommissionPricingAdmin').onclick=loadCommissionPricingAdmin;
@@ -3134,12 +3152,10 @@ let commissionCatalogNetwork='MTN';
 function extractCommissionBundles(node,out=[],seen=new Set()){
  if(!node||typeof node!=='object'||seen.has(node))return out;seen.add(node);
  if(Array.isArray(node)){node.forEach(x=>extractCommissionBundles(x,out,seen));return out}
- // The Commission Services catalogue enables/disables a network at the catalogue
- // level; individual bundle records may omit their own enabled flag.
- if(node.enabled===false)return out;
- if((Object.prototype.hasOwnProperty.call(node,'value')||Object.prototype.hasOwnProperty.call(node,'pack_id'))&&node.enabled!==false){out.push(node);return out}
- // The documented response places package records in data.bundles; recurse
- // through that array and any family groupings without changing opaque values.
+ // Keep package records in the admin audit even when a supplier marks an item
+ // disabled: all imported rows remain disabled in NetVanta until reviewed.
+ if(Object.prototype.hasOwnProperty.call(node,'value')||Object.prototype.hasOwnProperty.call(node,'pack_id')){out.push(node);return out}
+ // Walk nested category/family groups without discarding their package children.
  Object.values(node).forEach(x=>extractCommissionBundles(x,out,seen));return out;
 }
 async function loadCommissionStandardCatalog(){
