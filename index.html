@@ -3262,6 +3262,39 @@ async function loadCommissionStandardCatalog(){
   status.textContent='MTN catalogue: 19 existing packages shown in six clear categories. '+buyCount+' currently have an approved price and can be purchased. Missing packages are hidden until reviewed.'+(priceError?' Prices could not be loaded; checkout buttons are hidden.':'');
   return true;
  }
+ if(commissionCatalogNetwork==='Telecel'){
+  const categoryOrder=['No-Expiry Bundles','Data Bundles','Hour Bundles','Midnight Bundles'];
+  const categoryFor=b=>{
+   const label=familyLabel(b).toLowerCase();
+   if(label.includes('no-expiry')||label.includes('no expiry'))return 'No-Expiry Bundles';
+   if(label.includes('midnight'))return 'Midnight Bundles';
+   if(label.includes('hour'))return 'Hour Bundles';
+   if(label.includes('data'))return 'Data Bundles';
+   return 'Other Bundles';
+  };
+  const grouped={};categoryOrder.concat('Other Bundles').forEach(k=>grouped[k]=[]);
+  const seen=new Set();
+  bundles.forEach(b=>{
+   const key=JSON.stringify([String(b.value??''),String(b.pack_id??'')]);
+   if(seen.has(key))return;
+   seen.add(key);
+   grouped[categoryFor(b)].push(b);
+  });
+  const activeGroups=categoryOrder.concat('Other Bundles').filter(k=>grouped[k].length);
+  const renderTelecelCard=b=>{
+   const value=String(b.value??''),pack=String(b.pack_id??'');
+   const price=prices.find(p=>p.service_family==='standard_bundle'&&p.network==='Telecel'&&String(p.supplier_product_value??'')===value&&String(p.supplier_pack_id??'')===pack);
+   const buy=price?'<div style="font-weight:800;margin-top:9px">GHS '+money(price.retail_price)+'</div><label class="muted" style="display:block;margin-top:10px">Recipient phone<input type="tel" inputmode="tel" maxlength="20" data-cs-phone placeholder="0550200000" style="width:100%;margin-top:5px"></label><button class="btn primary" type="button" data-buy-commission-bundle data-value="'+esc(value)+'" data-pack="'+esc(pack)+'" style="width:100%;margin-top:9px">Buy bundle</button>':'<div class="muted" style="margin-top:9px">Coming soon — price not yet approved.</div>';
+   return '<article class="stat" style="padding:15px"><small>'+esc(familyLabel(b))+'</small><b style="font-size:19px">'+esc(fmtSize(b))+'</b><div class="muted" style="margin-top:6px">'+esc(b.validity||'Validity not specified')+'</div>'+buy+'</article>';
+  };
+  const displayName=k=>k==='No-Expiry Bundles'?'No-Expiry':k;
+  cards.innerHTML='<div class="mtn-category-tabs telecel-category-tabs" role="tablist" aria-label="Telecel bundle categories">'+activeGroups.map((group,i)=>'<button type="button" class="mtn-category-tab'+(i===0?' active':'')+'" role="tab" aria-selected="'+(i===0?'true':'false')+'" aria-controls="telecel-category-'+i+'" data-telecel-category="'+i+'"><span>'+esc(displayName(group))+'</span><small>'+grouped[group].length+' packages</small></button>').join('')+'</div>'+activeGroups.map((group,i)=>'<section class="mtn-category-section telecel-category-section" id="telecel-category-'+i+'" role="tabpanel" '+(i===0?'':'hidden')+'><div class="mtn-category-heading"><div><h3>'+esc(displayName(group))+'</h3><p>Choose a Telecel '+esc(group.toLowerCase())+' package</p></div><span>'+grouped[group].length+' listed</span></div><div class="mtn-package-grid">'+grouped[group].map(renderTelecelCard).join('')+'</div></section>').join('');
+  cards.querySelectorAll('[data-telecel-category]').forEach(tab=>tab.addEventListener('click',()=>{
+   const index=tab.dataset.telecelCategory;
+   cards.querySelectorAll('[data-telecel-category]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});
+   cards.querySelectorAll('.telecel-category-section').forEach((section,i)=>{section.hidden=String(i)!==index});
+  }));
+ }else{
  const unique=[...new Map(bundles.map((b,i)=>[String(b.value??b.pack_id??i),b])).values()];
  if(!unique.length){status.textContent='No enabled Standard Bundles were returned for '+commissionCatalogNetwork+'.';return true}
  cards.innerHTML=unique.map(b=>{
@@ -3270,7 +3303,8 @@ async function loadCommissionStandardCatalog(){
   const buy=price?'<div style="font-weight:800;margin-top:9px">GHS '+money(price.retail_price)+'</div><label class="muted" style="display:block;margin-top:10px">Recipient phone<input type="tel" inputmode="tel" maxlength="20" data-cs-phone placeholder="0550200000" style="width:100%;margin-top:5px"></label><button class="btn primary" type="button" data-buy-commission-bundle data-value="'+esc(value)+'" data-pack="'+esc(pack)+'" style="width:100%;margin-top:9px">Buy bundle</button>':'<div class="muted" style="margin-top:9px">Not yet priced for sale</div>';
   return '<article class="stat" style="padding:15px"><small>'+esc(familyLabel(b))+'</small><b style="font-size:19px">'+esc(fmtSize(b))+'</b><div class="muted" style="margin-top:6px">'+esc(b.validity||'Validity not specified')+'</div>'+buy+'</article>';
  }).join('');
- cards.querySelectorAll('[data-buy-commission-bundle]').forEach(button=>button.addEventListener('click',async()=>{
+
+ } cards.querySelectorAll('[data-buy-commission-bundle]').forEach(button=>button.addEventListener('click',async()=>{
   if(!user){alert('Please sign in before buying a bundle.');return}
   const phone=button.closest('article')?.querySelector('[data-cs-phone]')?.value.trim()||'';
   if(!/^[0-9+ -]{8,20}$/.test(phone)){alert('Enter a valid recipient phone number.');return}
