@@ -4337,4 +4337,41 @@ document.body.classList.remove('session-pending');
   #adminPanel{padding-bottom:100px!important}
 }
 </style>
+
+
+<style id="netvanta-customer-fullscreen">
+/* Full-screen customer workspace: use the available viewport instead of a narrow centered card */
+body:has(#customerPanel:not(.hidden)) main{
+  width:100%;max-width:none;margin:0;
+  padding:18px clamp(16px,2.4vw,36px) 34px;
+}
+#customerPanel{width:100%;max-width:none;min-height:calc(100vh - 90px);margin:0 auto;padding:0!important}
+#customerPanel .customer-layout{
+  width:100%;max-width:none;min-height:calc(100vh - 110px);
+  grid-template-columns:250px minmax(0,1fr);gap:24px;margin:0;
+}
+#customerPanel .customer-sidebar{
+  min-height:calc(100vh - 125px);top:78px;border-radius:18px;
+}
+#customerPanel .customer-main{width:100%;min-width:0}
+body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){width:100%;max-width:none}
+@media(max-width:900px){
+  body:has(#customerPanel:not(.hidden)) main{padding:14px 14px 30px}
+  #customerPanel .customer-layout{grid-template-columns:205px minmax(0,1fr);gap:16px}
+}
+@media(max-width:700px){
+  body:has(#customerPanel:not(.hidden)) main{
+    padding:8px 0 calc(92px + env(safe-area-inset-bottom));
+    min-height:calc(100dvh - 58px);
+  }
+  #customerPanel{min-height:calc(100dvh - 58px);padding:0 0 calc(88px + env(safe-area-inset-bottom))!important}
+  #customerPanel .customer-layout{width:100%;max-width:none;min-height:calc(100dvh - 58px);margin:0;padding:0 12px}
+  #customerPanel .customer-main{width:100%;gap:12px}
+  body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){
+    width:100%;margin:0 0 12px;border-radius:0;
+  }
+  #customerPanel .customer-mobile-nav{bottom:env(safe-area-inset-bottom)}
+}
+</style>
+
 </body></html>
