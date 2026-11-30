@@ -3127,7 +3127,12 @@ let commissionCatalogNetwork='MTN';
 function extractCommissionBundles(node,out=[],seen=new Set()){
  if(!node||typeof node!=='object'||seen.has(node))return out;seen.add(node);
  if(Array.isArray(node)){node.forEach(x=>extractCommissionBundles(x,out,seen));return out}
- if((Object.prototype.hasOwnProperty.call(node,'value')||Object.prototype.hasOwnProperty.call(node,'pack_id'))&&node.enabled===true){out.push(node);return out}
+ // The Commission Services catalogue enables/disables a network at the catalogue
+ // level; individual bundle records may omit their own enabled flag.
+ if(node.enabled===false)return out;
+ if((Object.prototype.hasOwnProperty.call(node,'value')||Object.prototype.hasOwnProperty.call(node,'pack_id'))&&node.enabled!==false){out.push(node);return out}
+ // The documented response places package records in data.bundles; recurse
+ // through that array and any family groupings without changing opaque values.
  Object.values(node).forEach(x=>extractCommissionBundles(x,out,seen));return out;
 }
 async function loadCommissionStandardCatalog(){
