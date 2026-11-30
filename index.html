@@ -2944,7 +2944,7 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
 <div class="panel" id="integrationReadinessPanel"><div class="head"><div><h2 style="font-size:18px">Integration Readiness</h2><div class="muted">Live customer payments and data delivery are connected. Administrator MTN MoMo profit withdrawals are connected to Xtopay\'s Transfers API.</div></div></div><div class="notice">Xtopay: hosted checkout and payment confirmation are connected. KiNG FLEXY: live data delivery and automatic order-status checks are connected. Customer refunds are manual: only refund a genuine failed order after an admin personally confirms that KiNG FLEXY has returned the supplier funds.</div></div>
 <div class="panel" id="pricingManagerPanel"><div class="head"><div><h2 style="font-size:18px">Product & Pricing Manager</h2><div class="muted">Add bundles and update your selling prices. Changes are saved in the database.</div></div><button id="checkKingFlexyWallet" class="btn soft">Check supplier API</button><button id="fetchLiveKingFlexy" class="btn primary">Fetch live packages</button><button id="syncKingFlexy" class="btn soft">Import sandbox packages</button><button id="refreshCatalog" class="btn soft">Refresh prices</button></div><div class="grid"><div class="field"><label>Network</label><select id="catalogNetwork"><option>MTN</option><option>Telecel</option><option>AirtelTigo</option><option>AT</option><option>MTN Fibre</option></select></div><div class="field"><label>Product type</label><select id="catalogType"><option value="data">Data</option><option value="airtime">Airtime</option></select></div><div class="field"><label>Bundle / product name</label><input id="catalogName" placeholder="e.g. 5GB Bundle"></div><div class="field"><label>Bundle size (GB, optional)</label><input id="catalogGb" type="number" min="0" step="0.01" placeholder="e.g. 5"></div><div class="field"><label>Supplier cost (GHS)</label><input id="catalogCost" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Your selling price (GHS)</label><input id="catalogPrice" type="number" min="0.01" step="0.01" placeholder="0.00"></div></div><input id="catalogId" type="hidden"><div class="row"><button id="saveCatalog" class="btn primary">Save product / price</button><button id="clearCatalog" class="btn soft">Clear form</button></div><p id="catalogMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Network</th><th>Product</th><th>Supplier cost</th><th>Selling price</th><th>Margin</th><th>Status</th><th>Action</th></tr></thead><tbody id="catalogRows"><tr><td colspan="7" class="empty">Loading catalogue…</td></tr></tbody></table></div><div class="notice">The 40 approved customer prices are active in the catalogue. Live customer checkout is enabled. The approved customer prices are active; continue monitoring live orders and supplier delivery. Sandbox imports remain hidden drafts.</div><p id="kingFlexyStatus" class="muted" aria-live="polite">Supplier API status has not been checked yet.</p><div id="liveCatalogReview" class="panel" style="margin-top:16px;display:none"><div class="head"><div><h3 style="font-size:17px;margin:0">Live KiNG FLEXY package review</h3><div class="muted" id="liveCatalogMeta">Live supplier costs only. No prices have been changed.</div></div><button id="saveLiveDrafts" class="btn primary">Save priced packages as hidden drafts</button></div><p class="muted">Enter a different profit for each package. The selling price is calculated automatically. Only packages with a profit entered will be saved; all saved packages remain hidden until you activate them.</p><div class="tablewrap"><table><thead><tr><th>Network</th><th>Package</th><th>Supplier cost</th><th>Your profit</th><th>Proposed selling price</th></tr></thead><tbody id="liveCatalogRows"></tbody></table></div><p id="liveCatalogMsg" class="muted"></p></div>
 <div class="panel" id="commissionPricingAdmin" style="margin-top:18px;border:1px solid #dce8f8">
- <div class="head"><div><h3 style="font-size:17px;margin:0">KiNG FLEXY Commission Services Pricing</h3><div class="muted">Set a NetVanta retail price separately from the supplier cost. Disabled or unpriced entries cannot be purchased.</div></div><button id="refreshCommissionPricingAdmin" class="btn soft" type="button">Refresh pricing</button></div>
+ <div class="head"><div><h3 style="font-size:17px;margin:0">KiNG FLEXY Commission Services Pricing</h3><div class="muted">Set a NetVanta retail price separately from the supplier cost. Disabled or unpriced entries cannot be purchased.</div></div><button id="importCommissionCatalogAdmin" class="btn primary" type="button">Import live supplier catalogue</button><button id="refreshCommissionPricingAdmin" class="btn soft" type="button">Refresh pricing</button></div>
  <input id="commissionPricingId" type="hidden">
  <div class="grid">
   <div class="field"><label for="commissionPricingFamily">Service</label><select id="commissionPricingFamily"><option value="standard_bundle">Standard Bundle</option><option value="airtime">Airtime</option></select></div>
@@ -3082,7 +3082,43 @@ async function saveCommissionPricingAdmin(){
  msg.textContent='Price saved. Checkout remains locked until purchase safeguards are complete.';
  clearCommissionPricingForm();await loadCommissionPricingAdmin();
 }
+
+async function importCommissionCatalogAdmin(){
+ if(!user||!isAdmin)return;
+ const b=$('importCommissionCatalogAdmin'),msg=$('commissionPricingMsg');
+ b.disabled=true;b.textContent='Importing…';msg.textContent='Fetching live Commission Services catalogues. Imported entries will remain disabled and unpriced.';
+ let added=0,skipped=0,failed=[];
+ try{
+  const existing=commissionPricingRows.length?commissionPricingRows:(await supabase.from('commission_service_pricing').select('network,service_family,supplier_product_value,supplier_pack_id')).data||[];
+  const inserts=[];
+  for(const network of ['MTN','Telecel','AT']){
+   const {data,error}=await supabase.functions.invoke('kingflexy-standard-catalog?network='+encodeURIComponent(network),{method:'GET'});
+   if(error||!data?.success){failed.push(network+': '+(data?.error||error?.message||'catalogue unavailable'));continue}
+   const bundles=extractCommissionBundles(data.catalogue);
+   for(const item of bundles){
+    const value=item.value==null?null:String(item.value),pack=item.pack_id==null?null:String(item.pack_id);
+    const cost=Number(item.price);
+    if((!value&&!pack)||!Number.isFinite(cost)||cost<0){skipped++;continue}
+    const duplicate=existing.some(x=>x.network===network&&x.service_family==='standard_bundle'&&(x.supplier_product_value||null)===value&&(x.supplier_pack_id||null)===pack)||inserts.some(x=>x.network===network&&x.supplier_product_value===value&&x.supplier_pack_id===pack);
+    if(duplicate){skipped++;continue}
+    const family=String(item.family_label||item.family||item.plan||'Standard Bundle');
+    const size=String(item.size||((item.amount!==undefined)?item.amount+' GB':'Package'));
+    inserts.push({service_family:'standard_bundle',network,supplier_product_value:value,supplier_pack_id:pack,product_label:(network+' '+family+' '+size).slice(0,120),supplier_cost:cost,retail_price:null,is_enabled:false,updated_by:user.id});
+   }
+  }
+  if(inserts.length){
+   const {error}=await supabase.from('commission_service_pricing').insert(inserts);
+   if(error)throw new Error(error.message);
+   added=inserts.length;
+  }
+  await loadCommissionPricingAdmin();
+  msg.textContent='Import complete: '+added+' new disabled package prices added; '+skipped+' existing or incomplete entries skipped.'+(failed.length?' Catalogue issues: '+failed.join(' · '):' Set each retail price before enabling checkout.');
+ }catch(e){msg.textContent='Import could not be completed: '+(e.message||'Please retry.')}
+ finally{b.disabled=false;b.textContent='Import live supplier catalogue'}
+}
+
 $('refreshCommissionPricingAdmin').onclick=loadCommissionPricingAdmin;
+$('importCommissionCatalogAdmin').onclick=importCommissionCatalogAdmin;
 $('saveCommissionPricing').onclick=saveCommissionPricingAdmin;
 $('clearCommissionPricing').onclick=()=>{clearCommissionPricingForm();$('commissionPricingMsg').textContent='Form cleared.'};
 
