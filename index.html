@@ -2888,7 +2888,8 @@ async function buyDataWithWallet(){
  if(!/^0[235]\d{8}$/.test(phone)){$('dataCatalogMsg').textContent='Enter a valid 10-digit Ghana phone number.';return}
  const {data:product,error:productError}=await supabase.from('product_catalog').select('id,bundle_name,network,selling_price,supplier_cost').eq('id',productId).eq('is_active',true).maybeSingle();
  if(productError||!product){$('dataCatalogMsg').textContent='This package is no longer available. Refresh the catalogue.';return}
- if(!confirm('Confirm '+product.bundle_name+' for '+phone+' at '+money(product.selling_price)+'? The amount will be deducted from your NetVanta wallet once, and delivery will be processed by our delivery partner.'))return;
+ const deliveryNote=String(product.network).toUpperCase()==='MTN'?' MTN UP2U delivery starts on 1 December 2026. Please continue only if you are comfortable waiting.':' Delivery timing depends on supplier availability.';
+ if(!confirm('Confirm '+product.bundle_name+' for '+phone+' at '+money(product.selling_price)+'? The amount will be deducted from your NetVanta wallet once.'+deliveryNote))return;
  const storageKey='netvanta-order:'+user.id+':'+productId+':'+phone;
  let idempotencyKey='';
  try{idempotencyKey=sessionStorage.getItem(storageKey)||''}catch{}
