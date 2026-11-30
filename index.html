@@ -3179,6 +3179,7 @@ function extractCommissionBundles(node,out=[],seen=new Set()){
 }
 async function loadCommissionStandardCatalog(){
  const status=$('commissionCatalogStatus'),cards=$('commissionCatalogCards');
+ if(cards)cards.classList.toggle('mtn-catalog-layout',commissionCatalogNetwork==='MTN');
  if(!status||!cards)return;
  status.textContent='Loading '+commissionCatalogNetwork+' Standard Bundles…';cards.innerHTML='';
  const [{data,error},{data:priceData,error:priceError}]=await Promise.all([
@@ -4478,6 +4479,11 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
 
 <style id="netvanta-mtn-category-layout">
 /* MTN Standard Bundles: horizontal category navigation and tidy package tiles */
+#commissionCatalogCards.mtn-catalog-layout{display:block!important;width:100%;min-width:0;grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+#commissionCatalogCards.mtn-catalog-layout>.mtn-category-tabs,#commissionCatalogCards.mtn-catalog-layout>.mtn-category-section{display:block;width:100%;min-width:0;grid-column:1/-1;box-sizing:border-box}
+#commissionCatalogCards.mtn-catalog-layout>.mtn-category-tabs{display:flex;width:100%;max-width:100%;box-sizing:border-box}
+#commissionCatalogCards.mtn-catalog-layout>.mtn-category-section[hidden]{display:none!important}
+#commissionCatalogCards.mtn-catalog-layout .mtn-package-grid{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
 .mtn-category-tabs{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;padding:5px 2px 13px;margin:4px 0 16px;scrollbar-width:thin;scroll-snap-type:x proximity}
 .mtn-category-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:116px;padding:12px 14px;border:1px solid #e0e8f2;border-radius:14px;background:#fff;color:#31445f;font-weight:800;text-align:left;scroll-snap-align:start;transition:background .18s,border-color .18s,transform .18s}
 .mtn-category-tab span{font-size:12px;white-space:nowrap}
