@@ -3075,6 +3075,7 @@ async function loadUtilityBillerCatalog(force=false){
  }catch(error){console.error('NetVanta biller catalogue load failed:',error);list.innerHTML='<div class="empty">Could not load the live biller list. No payment was submitted.</div>';if(msg)msg.textContent='Supplier catalogue unavailable: '+(error?.message||'Please try again.')}
  finally{utilityBillersLoading=false}
 }
+$('refreshUtilityBillers')?.addEventListener('click',()=>loadUtilityBillerCatalog(true));
 async function loadWallet(){if(!user)return false;const r=await supabase.from('wallets').select('balance').eq('user_id',user.id).maybeSingle();const ids=['walletBalance','topupBalance','airtimeBalance','billsBalance','dataBalance','transactionsBalance'];if(r.error){console.error('Wallet balance could not be loaded:',r.error);wallet=null;ids.forEach(id=>$(id).textContent='Unavailable');$('dataWalletInline').textContent='Unavailable';$('topupMsg').textContent='We could not load your wallet balance. Please refresh and try again. No payment or purchase has been made.';return false}wallet=Number(r.data?.balance||0);ids.forEach(id=>$(id).textContent=money(wallet));$('dataWalletInline').textContent=wallet.toFixed(2);return true}
 // Send a minimal Meta Purchase event only after the supplier-confirmed order is completed.
 // Never send phone numbers, customer IDs, order references, wallet data, or payment details to Meta.
