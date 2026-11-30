@@ -3725,19 +3725,19 @@ $('adminAirtimePanel').innerHTML=`
  <div class="tablewrap"><table><thead><tr><th>Date</th><th>Network</th><th>Beneficiary</th><th>Face value</th><th>Status</th><th>Reference</th></tr></thead><tbody><tr><td colspan="6" class="empty">No Commission Services airtime records are connected yet.</td></tr></tbody></table></div>
  <div class="notice" style="margin-top:14px">After approval, this section will be connected to the airtime order endpoint and status lookup. We'll use unique idempotency references, prevent duplicate customer debits, and reconcile supplier refunds before showing final outcomes.</div>
 `;
-placeholder('adminCommissionPanel','Commission Wallet','Track KiNG FLEXY commission earnings separately from NetVanta business profit and customer funds.');
+placeholder('adminCommissionPanel','Commission Wallet','KiNG FLEXY Commission Services earnings, kept separate from the shop spending wallet.');
 $('adminCommissionPanel').innerHTML=`
- <div class="head"><div><h2>Commission Wallet</h2><div class="muted">KiNG FLEXY commission earnings · separate from the main supplier wallet</div></div><span class="pill" style="color:#9a6700;border-color:#f2d28a;background:#fff8e8">Not connected</span></div>
- <div class="notice"><b>No commission balance is being reported yet.</b><br>The Commission Services key must first be approved and connected securely. This screen deliberately does not estimate or invent a balance.</div>
+ <div class="head"><div><h2>Commission Wallet</h2><div class="muted">Earnings from KiNG FLEXY Commission Services · held in your supplier account, separate from the shop wallet</div></div><span class="pill" style="color:#9a6700;border-color:#f2d28a;background:#fff8e8">API connection pending</span></div>
+ <div class="notice"><b>Commission Services key approved.</b><br>KiNG FLEXY confirms that eligible Commission Services transactions credit your dedicated Commission Wallet. Its published developer API does not currently document endpoints for reading this wallet's balance or history, or initiating a withdrawal. No balance is being guessed.</div>
  <div class="grid">
-  <div class="stat"><small>Available commission</small><b>Not yet available</b><span>Awaiting authenticated balance source</span></div>
-  <div class="stat"><small>Pending commission</small><b>Not yet available</b><span>Credited only after eligible orders complete</span></div>
-  <div class="stat"><small>Transfers</small><b>Not enabled</b><span>Main/shop wallet transfer workflow not connected</span></div>
-  <div class="stat"><small>Mobile Money withdrawal</small><b>Not enabled</b><span>Requires verified balance and approved payout flow</span></div>
+  <div class="stat"><small>Commission balance</small><b>Awaiting supplier API</b><span>Must be read directly from your KiNG FLEXY Commission Wallet</span></div>
+  <div class="stat"><small>Earned</small><b>Awaiting supplier API</b><span>Lifetime commission credits</span></div>
+  <div class="stat"><small>Withdrawn</small><b>Awaiting supplier API</b><span>Confirmed supplier-wallet withdrawals</span></div>
+  <div class="stat"><small>Withdraw</small><b>Locked for safety</b><span>Will activate after KiNG FLEXY confirms the supported withdrawal method</span></div>
  </div>
- <h3 style="font-size:16px;margin:20px 0 8px">Commission activity</h3>
- <div class="tablewrap"><table><thead><tr><th>Date</th><th>Service</th><th>Order reference</th><th>Commission</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="empty">Commission history will appear after the first completed Commission Services order.</td></tr></tbody></table></div>
- <div class="notice" style="margin-top:14px">Safety rule: commission is separate from customer wallet liability, supplier float and verified business cash. Transfers and withdrawals will stay disabled until the live balance, transaction history and ownership checks are implemented and tested.</div>
+ <h3 style="font-size:16px;margin:20px 0 8px">Commission history</h3>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Service</th><th>Reference</th><th>Commission</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="empty">History will load once KiNG FLEXY provides a Commission Wallet history endpoint.</td></tr></tbody></table></div>
+ <div class="notice" style="margin-top:14px">Wallet separation: supplier spending funds pay for customer orders; Commission Wallet funds are your earned supplier commissions. NetVanta business profit and customer wallet balances remain separate. No transfer or withdrawal is sent from this screen until the supplier's official method is verified.</div>
 `;
 
  const settingsPanel=$('adminSettingsPlaceholder');
