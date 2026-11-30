@@ -3179,7 +3179,7 @@ function extractCommissionBundles(node,out=[],seen=new Set()){
 }
 async function loadCommissionStandardCatalog(){
  const status=$('commissionCatalogStatus'),cards=$('commissionCatalogCards');
- if(cards)cards.classList.toggle('mtn-catalog-layout',commissionCatalogNetwork==='MTN');
+ if(cards)cards.classList.toggle('mtn-catalog-layout',commissionCatalogNetwork==='MTN'||commissionCatalogNetwork==='Telecel');
  if(!status||!cards)return;
  status.textContent='Loading '+commissionCatalogNetwork+' Standard Bundles…';cards.innerHTML='';
  const [{data,error},{data:priceData,error:priceError}]=await Promise.all([
