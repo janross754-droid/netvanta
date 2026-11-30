@@ -3443,7 +3443,10 @@ async function loadUtilityBillerCatalog(force=false){
    const name=String(item?.label||item?.name||item?.biller_name||code||'Utility service').trim();
    const enabled=item?.enabled===true;
    const card=document.createElement('article');card.className='utility-card';card.setAttribute('aria-disabled',String(!enabled));
-   const icon=document.createElement('span');icon.className='utility-icon';icon.textContent=/ecg|electric|power/i.test(name+' '+code)?'⚡':/water/i.test(name+' '+code)?'💧':'▣';
+   const icon=document.createElement('span');icon.className='utility-icon';
+   const brandText=/ecg|electric|power/i.test(name+' '+code)?'ECG':/water/i.test(name+' '+code)?'GWC':/dstv/i.test(name+' '+code)?'DStv':/gotv/i.test(name+' '+code)?'GOtv':/startimes/i.test(name+' '+code)?'StarTimes':name.slice(0,9);
+   icon.classList.add(/ecg|electric|power/i.test(name+' '+code)?'utility-logo-ecg':/water/i.test(name+' '+code)?'utility-logo-water':/dstv/i.test(name+' '+code)?'utility-logo-dstv':/gotv/i.test(name+' '+code)?'utility-logo-gotv':/startimes/i.test(name+' '+code)?'utility-logo-startimes':'utility-logo-generic');
+   icon.textContent=brandText;
    const body=document.createElement('span'),title=document.createElement('b'),detail=document.createElement('small');title.textContent=name;detail.textContent=code.toUpperCase()+(item?.account_label?' · '+item.account_label:'');body.append(title,detail);
    const state=document.createElement('em');state.textContent=enabled?'Available':'Temporarily unavailable';card.append(icon,body,state);list.appendChild(card);
    if(select&&code&&enabled){const opt=document.createElement('option');opt.value=code;opt.textContent=name;select.append(opt);}
@@ -4564,6 +4567,23 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
 .mtn-package-grid .stat b{font-size:clamp(18px,3vw,22px)!important;letter-spacing:-.5px}
 .mtn-package-grid .stat .muted{line-height:1.45;font-size:11px}
 @media(max-width:480px){.mtn-category-tab{min-width:108px;padding:11px 12px}.mtn-package-grid{gap:9px}.mtn-package-grid .stat{padding:12px!important;min-height:124px}.mtn-category-heading h3{font-size:17px}.mtn-category-heading>span{font-size:9px}}
+</style>
+
+
+<style id="netvanta-biller-brand-cards">
+#utilityBillerList.utility-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#utilityBillerList .utility-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;min-width:0;min-height:178px;padding:16px;border:1px solid #e1e8f2;border-radius:22px;background:#fff;color:#071a35;text-align:left;box-shadow:0 2px 3px #0b24420d}
+#utilityBillerList .utility-icon{width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center;border-radius:20px;padding:7px;background:#edf2ff;color:#102a78;font-size:18px;font-weight:950;letter-spacing:-.6px;box-shadow:inset 0 0 0 7px #dfe8ff}
+#utilityBillerList .utility-logo-ecg{background:#fff8c9;color:#122d85;box-shadow:inset 0 0 0 7px #fff0a6;border-radius:18px}
+#utilityBillerList .utility-logo-water{background:#f0fbff;color:#173a8c;box-shadow:inset 0 0 0 7px #dff5ff}
+#utilityBillerList .utility-logo-dstv{background:linear-gradient(145deg,#151b5d,#087fc1);color:#fff;box-shadow:inset 0 0 0 7px #dfeaff}
+#utilityBillerList .utility-logo-gotv{background:#fff;color:#e51e36;box-shadow:inset 0 0 0 7px #d9f8e5}
+#utilityBillerList .utility-logo-startimes{background:#fff;color:#1769ad;box-shadow:inset 0 0 0 7px #ffe3e3}
+#utilityBillerList .utility-card>span:nth-child(2){display:block;min-width:0}
+#utilityBillerList .utility-card b{font-size:16px;line-height:1.3;color:#071a35}
+#utilityBillerList .utility-card small{font-size:12px;line-height:1.4;color:#718096;margin-top:5px}
+#utilityBillerList .utility-card em{margin:0;font-size:10px}
+@media(max-width:420px){#utilityBillerList .utility-card{min-height:165px;padding:13px;border-radius:19px}#utilityBillerList .utility-icon{width:72px;height:72px;flex-basis:72px}}
 </style>
 
 </body></html>
