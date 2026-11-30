@@ -3309,9 +3309,12 @@ async function loadCommissionServiceOrders(){
  target.innerHTML=data.map(o=>{
   const details=o.recipient_phone||o.account_number||'—';
   const status=String(o.status||'pending');
-  const canCheck=!['completed','failed','refunded'].includes(status)&&!!o.id;
-  const refundNote=status==='refunded'?(o.customer_refunded_at?'Customer refund completed':'Supplier refund confirmed; customer refund is separate'):'';
-  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+(canCheck?'<button class="btn soft" type="button" data-check-commission-order="'+esc(o.id)+'">Check status</button>':'—')+'</td></tr>';
+  const refundConfirmed=!!o.supplier_refund_confirmed_at;
+  const customerRefunded=!!o.customer_refunded_at;
+  const canCheck=!!o.id&&status!=='completed'&&!(status==='refunded'&&customerRefunded);
+  const refundNote=refundConfirmed?(customerRefunded?'Customer wallet refund completed':'Supplier refund confirmed; wallet refund will be retried when checked'):'';
+  const actionLabel=refundConfirmed&&!customerRefunded?'Retry wallet refund':'Check status';
+  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+(canCheck?'<button class="btn soft" type="button" data-check-commission-order="'+esc(o.id)+'">'+actionLabel+'</button>':'—')+'</td></tr>';
  }).join('');
  return true;
 }
@@ -3322,7 +3325,7 @@ async function checkCommissionServiceOrder(orderId,button){
   const {data,error}=await supabase.functions.invoke('kingflexy-commission-order-status',{body:{order_id:orderId}});
   if(error||!data?.success){alert(data?.error||error?.message||'Could not confirm the supplier status. Your wallet was not changed.');return}
   await loadCommissionServiceOrders();
-  if(data.status==='refunded')alert('KiNG FLEXY confirmed the supplier refund. NetVanta has recorded it; customer wallet refund is handled separately.');
+  if(data.customer_refunded)alert('KiNG FLEXY confirmed the supplier refund. The customer wallet has now been refunded.');
  }catch(e){alert('Could not check this order. Your wallet was not changed.')}
  finally{if(button){button.disabled=false;button.textContent='Check status'}}
 }
