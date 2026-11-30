@@ -3285,7 +3285,7 @@ async function loadUtilityBillerCatalog(force=false){
 }
 $('utilityBillerSelect')?.addEventListener('change',()=>{
  const item=utilityBillerRows.find(x=>String(x.key||x.code||'').toLowerCase()===$('utilityBillerSelect').value);
- const phoneRequired=item?.requires_phone===true||item?.lookup_by==='phone';
+ const phoneRequired=item?.requires_phone===true||item?.lookup_by==='phone'||item?.key==='ecg'||item?.key==='ghana_water';
  $('utilityAccountLabel').textContent=item?.account_label||'Meter / account / smartcard number';
  $('utilityAccount').placeholder=item?.lookup_by==='phone'?'Enter customer phone number':'Enter '+(item?.account_label||'account number').toLowerCase();
  $('utilityPhoneField').classList.toggle('hidden',!phoneRequired);
