@@ -3305,7 +3305,7 @@ function resetCommissionUtilityVerification(){
 function updateCommissionUtilityPayState(){
  const v=commissionUtilityVerified,amount=Number($('utilityPaymentAmount').value);
  const same=!!v&&v.biller===$('utilityBillerSelect').value&&v.account===$('utilityAccount').value.trim()&&v.phone===$('utilityPhone').value.trim();
- const ready=same&&(!v.biller==='ecg'||!!v.meter_number)&&Number.isFinite(amount)&&amount>0;
+ const ready=same&&(v.biller!=='ecg'||!!v.meter_number)&&Number.isFinite(amount)&&amount>0;
  $('utilityPaymentAmount').disabled=!same;
  $('utilityPayBtn').disabled=!ready;
 }
