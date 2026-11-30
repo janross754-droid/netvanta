@@ -3733,11 +3733,11 @@ $('adminCommissionPanel').innerHTML=`
   <div class="stat"><small>Commission balance</small><b>Awaiting supplier API</b><span>Must be read directly from your KiNG FLEXY Commission Wallet</span></div>
   <div class="stat"><small>Earned</small><b>Awaiting supplier API</b><span>Lifetime commission credits</span></div>
   <div class="stat"><small>Withdrawn</small><b>Awaiting supplier API</b><span>Confirmed supplier-wallet withdrawals</span></div>
-  <div class="stat"><small>Withdraw</small><b>Locked for safety</b><span>Will activate after KiNG FLEXY confirms the supported withdrawal method</span></div>
+  <div class="stat"><small>Withdraw</small><b>Managed by KiNG FLEXY</b><span>Withdraw your commission directly from your KiNG FLEXY supplier account. NetVanta will not move or hold these funds.</span></div>
  </div>
  <h3 style="font-size:16px;margin:20px 0 8px">Commission history</h3>
  <div class="tablewrap"><table><thead><tr><th>Date</th><th>Service</th><th>Reference</th><th>Commission</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="empty">History will load once KiNG FLEXY provides a Commission Wallet history endpoint.</td></tr></tbody></table></div>
- <div class="notice" style="margin-top:14px">Wallet separation: supplier spending funds pay for customer orders; Commission Wallet funds are your earned supplier commissions. NetVanta business profit and customer wallet balances remain separate. No transfer or withdrawal is sent from this screen until the supplier's official method is verified.</div>
+ <div class="notice" style="margin-top:14px">Wallet separation: supplier spending funds pay for customer orders; Commission Wallet funds are your earned supplier commissions. NetVanta business profit and customer wallet balances remain separate. KiNG FLEXY remains responsible for holding and paying out your commission. Use its supplier wallet withdrawal controls; NetVanta only displays commission information when the supplier provides an authorised read-only connection.</div>
 `;
 
  const settingsPanel=$('adminSettingsPlaceholder');
