@@ -2834,10 +2834,16 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
 <section id="billsPanel" class="panel hidden">
  <div class="head"><div><h2>Pay Bills</h2><div class="muted">Pay trusted Ghana utility and TV bills from your NetVanta wallet.</div></div><button class="btn soft" data-back>← Back</button></div>
  <div class="wallet"><div><small>WALLET BALANCE</small><h2 id="billsBalance">GHS 0.00</h2><p>Confirm the account details before any bill payment.</p></div><button class="btn light" data-page="topup">Top Up</button></div>
- <div id="utilityCatalogMsg" class="notice" role="status" aria-live="polite"><strong>Loading live biller catalogue…</strong><br>Reading available services from KiNG FLEXY. Payments remain locked until account lookup and payment safeguards are verified.</div>
- <div class="head" style="margin-top:22px"><div><h2>Available billers</h2><div class="muted">Live catalogue supplied by KiNG FLEXY Commission Services.</div></div><button type="button" id="refreshUtilityBillers" class="btn soft">Refresh list</button></div>
+ <div id="utilityCatalogMsg" class="notice" role="status" aria-live="polite"><strong>Loading live biller catalogue…</strong><br>Reading current services and payment limits from KiNG FLEXY.</div>
+ <div class="head" style="margin-top:22px"><div><h2>Available billers</h2><div class="muted">Only services enabled by KiNG FLEXY can be selected.</div></div><button type="button" id="refreshUtilityBillers" class="btn soft">Refresh list</button></div>
  <div id="utilityBillerList" class="utility-grid"><div class="empty">Loading supplier billers…</div></div>
- <div class="notice" style="margin-top:16px">Catalogue browsing only. NetVanta will not collect a meter, account or smartcard number, debit your wallet, or submit a bill payment until the supplier lookup and payment endpoints are implemented and verified.</div>
+ <div class="head" style="margin-top:22px"><div><h2>Verify bill account</h2><div class="muted">Check the account holder or linked meters before any payment.</div></div></div>
+ <div class="field"><label for="utilityBillerSelect">Bill service</label><select id="utilityBillerSelect" disabled><option value="">Load enabled services first</option></select></div>
+ <div class="field"><label id="utilityAccountLabel" for="utilityAccount">Meter / account / smartcard number</label><input id="utilityAccount" maxlength="30" autocomplete="off" placeholder="Enter account number" disabled></div>
+ <div class="field hidden" id="utilityPhoneField"><label for="utilityPhone">Customer phone number</label><input id="utilityPhone" maxlength="30" type="tel" autocomplete="tel" placeholder="e.g. 0240000000"></div>
+ <button type="button" id="utilityLookupBtn" class="btn primary" disabled>Verify account</button>
+ <div id="utilityLookupResult" class="notice hidden" role="status" aria-live="polite"></div>
+ <div class="notice" style="margin-top:16px">Account verification only for now. No bill payment or wallet debit is submitted from this screen until the complete payment, idempotency and automatic-refund safeguards are verified.</div>
  </section>
 <section id="dataPanel" class="panel hidden"><div class="head"><div><h2>Data Bundles</h2><div class="muted">Buy MTN, Telecel and AT data bundles. Delivery timing depends on the selected bundle and supplier availability.</div></div><button class="btn soft" data-back>← Back</button></div><div id="mtnOutageNotice" role="status" aria-live="polite" style="margin:14px 0;padding:14px 16px;border:1px solid #f3cf83;border-left:4px solid #d97706;border-radius:12px;background:#fff8e8;color:#713f12"><strong style="display:block;margin-bottom:4px">MTN UP2U delivery notice</strong><span style="font-size:13px;line-height:1.5">MTN UP2U ordering is temporarily paused until <b>1 December 2026</b> while the supplier distribution limit resets. Please do not submit MTN orders before then. Telecel and AT bundles remain available as usual.</span></div><div class="wallet"><div><small>WALLET BALANCE</small><h2 id="dataBalance">GHS 0.00</h2></div><button class="btn light" data-page="topup">Top Up</button></div><div class="field"><label>Network</label><div class="network-grid"><button class="network network-card active" data-datanet="MTN"><span class="brand-mark brand-mtn">MTN</span><span class="network-name">MTN<span class="network-sub">Mobile data</span></span></button><button class="network network-card" data-datanet="AirtelTigo"><span class="brand-mark brand-at">AT</span><span class="network-name">AirtelTigo<span class="network-sub">Mobile data</span></span></button><button class="network network-card" data-datanet="Telecel"><span class="brand-mark brand-telecel">T</span><span class="network-name">Telecel<span class="network-sub">Mobile data</span></span></button></div></div><div class="field"><label>Select Data Package</label><select id="dataPackage"><option value="">Loading approved packages…</option></select><div id="dataCatalogMsg" class="muted" style="margin-top:7px" aria-live="polite">Choose an active package and enter the recipient number. Data orders are securely processed by our delivery partner; the retail price is deducted from your NetVanta wallet.</div></div><div class="field"><label>Recipient Number: 10 digits</label><input id="dataPhone" inputmode="numeric" maxlength="10" placeholder="e.g. 0550200000"></div><div class="muted">Wallet Balance: <b id="dataWalletInline">0.00</b></div><button id="dataPay" class="btn primary" style="margin-top:15px">Buy Data Bundle</button><div id="dataPurchaseNotice" class="notice">Delivery timing depends on the selected bundle. MTN UP2U ordering is paused until 1 December 2026 because of the supplier distribution limit. Telecel and AT orders remain available.</div></section>
 <section id="ordersPanel" class="panel hidden"><div class="head"><div><h2>My Orders</h2><div class="muted">All your order records and status updates.</div></div><div class="row"><button class="btn soft" data-back type="button">← Back</button><button id="exportCsv" class="btn soft">Export CSV</button><button id="refreshOrders" class="btn soft" type="button">Refresh</button><span id="ordersRefreshMsg" class="muted" role="status" aria-live="polite"></span></div></div><div class="stat" style="margin-bottom:16px"><small>Total Orders</small><b id="ordersCount">0</b></div><div class="field order-search"><label for="orderSearch">Search orders</label><input id="orderSearch" type="search" placeholder="Search by order ID, network or product" autocomplete="off"></div><div class="tabs" id="orderTabs"><button class="tab active" data-status="all">All</button><button class="tab" data-status="completed">Completed (0)</button><button class="tab" data-status="processing">Processing (0)</button><button class="tab" data-status="queued">Queued (0)</button><button class="tab" data-status="pending">Pending (0)</button><button class="tab" data-status="failed">Failed (0)</button><button class="tab" data-status="cancelled">Cancelled (0)</button><button class="tab" data-status="reversed">Reversed (0)</button><button class="tab" data-status="refunded">Refunded (0)</button></div><div class="row"><div class="field"><label>Product type</label><select id="orderType"><option value="">All products</option><option value="data">Data</option><option value="airtime">Airtime</option></select></div><div class="field"><label>From</label><input id="orderFrom" type="date"></div><div class="field"><label>To</label><input id="orderTo" type="date"></div></div><div class="tablewrap"><table><thead><tr><th>Order</th><th>Network</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="ordersRows"><tr><td colspan="6" class="empty">No orders found.</td></tr></tbody></table></div></section>
@@ -3048,8 +3054,9 @@ async function refreshLiveOrderStatuses(){
  finally{button.disabled=false;button.textContent=original}
 }
 let utilityBillersLoadedAt=0,utilityBillersLoading=false;
+let utilityBillerRows=[];
 async function loadUtilityBillerCatalog(force=false){
- const list=$('utilityBillerList'),msg=$('utilityCatalogMsg');
+ const list=$('utilityBillerList'),msg=$('utilityCatalogMsg'),select=$('utilityBillerSelect');
  if(!user||!list||utilityBillersLoading)return;
  if(!force&&utilityBillersLoadedAt&&Date.now()-utilityBillersLoadedAt<120000)return;
  utilityBillersLoading=true;
@@ -3059,23 +3066,64 @@ async function loadUtilityBillerCatalog(force=false){
   const {data,error}=await supabase.functions.invoke('kingflexy-utility-billers',{method:'GET'});
   if(error)throw error;
   if(!data?.success)throw new Error(data?.error||'Supplier catalogue could not be loaded.');
-  const raw=data.billers,candidates=[raw,raw?.billers,raw?.data,raw?.items,data?.data,data?.data?.billers];
-  const rows=candidates.find(Array.isArray)||[];
-  if(!rows.length){list.innerHTML='<div class="empty">The supplier responded, but no biller list was returned in the expected format. No payment was made.</div>';if(msg)msg.textContent='Supplier responded; catalogue format needs verification before services can be shown.';return}
+  const root=data.billers?.data||data.billers||data.data||{};
+  const rows=Array.isArray(root)?root:(Array.isArray(root.billers)?root.billers:[]);
+  if(!rows.length)throw new Error('Supplier returned no billers in the expected format.');
+  utilityBillerRows=rows;
   list.replaceChildren();
+  if(select){select.replaceChildren();const first=document.createElement('option');first.value='';first.textContent='Choose a bill service';select.append(first);}
   rows.forEach(item=>{
-   const name=String(item?.name||item?.biller_name||item?.display_name||item?.provider||item?.title||item?.code||item?.biller_code||'Utility service').trim();
-   const code=String(item?.code||item?.biller_code||item?.id||'').trim();
-   const category=String(item?.category||item?.type||item?.service_type||'Utility / TV service').replace(/[_-]+/g,' ').trim();
-   const card=document.createElement('article');card.className='utility-card';card.setAttribute('aria-disabled','true');
-   const icon=document.createElement('span');icon.className='utility-icon';icon.textContent=/electric|ecg|power/i.test(name+' '+category)?'⚡':/water/i.test(name+' '+category)?'💧':/tv|dstv|gotv|startimes/i.test(name+' '+category)?'▣':'₵';
-   const body=document.createElement('span'),title=document.createElement('b'),detail=document.createElement('small');title.textContent=name;detail.textContent=[category,code?'Code: '+code:''].filter(Boolean).join(' · ');body.append(title,detail);
-   const state=document.createElement('em');state.textContent='Catalogue only';card.append(icon,body,state);list.appendChild(card);
+   const code=String(item?.key||item?.code||item?.biller_code||'').trim().toLowerCase();
+   const name=String(item?.label||item?.name||item?.biller_name||code||'Utility service').trim();
+   const enabled=item?.enabled===true;
+   const card=document.createElement('article');card.className='utility-card';card.setAttribute('aria-disabled',String(!enabled));
+   const icon=document.createElement('span');icon.className='utility-icon';icon.textContent=/ecg|electric|power/i.test(name+' '+code)?'⚡':/water/i.test(name+' '+code)?'💧':'▣';
+   const body=document.createElement('span'),title=document.createElement('b'),detail=document.createElement('small');title.textContent=name;detail.textContent=code.toUpperCase()+(item?.account_label?' · '+item.account_label:'');body.append(title,detail);
+   const state=document.createElement('em');state.textContent=enabled?'Available':'Temporarily unavailable';card.append(icon,body,state);list.appendChild(card);
+   if(select&&code&&enabled){const opt=document.createElement('option');opt.value=code;opt.textContent=name;select.append(opt);}
   });
-  utilityBillersLoadedAt=Date.now();if(msg)msg.textContent='Live supplier catalogue loaded: '+rows.length+' biller service(s). Account lookup and payments remain locked pending verification.';
+  const limits=root.min_amount!=null&&root.max_amount!=null?' Live payment limits: GHS '+Number(root.min_amount).toFixed(2)+'–'+Number(root.max_amount).toFixed(2)+'.':'';
+  if(msg)msg.textContent='Live biller catalogue loaded. '+rows.filter(x=>x.enabled===true).length+' of '+rows.length+' services currently enabled.'+limits;
+  if(select)select.disabled=!rows.some(x=>x.enabled===true);
+  utilityBillersLoadedAt=Date.now();
  }catch(error){console.error('NetVanta biller catalogue load failed:',error);list.innerHTML='<div class="empty">Could not load the live biller list. No payment was submitted.</div>';if(msg)msg.textContent='Supplier catalogue unavailable: '+(error?.message||'Please try again.')}
  finally{utilityBillersLoading=false}
 }
+$('utilityBillerSelect')?.addEventListener('change',()=>{
+ const item=utilityBillerRows.find(x=>String(x.key||x.code||'').toLowerCase()===$('utilityBillerSelect').value);
+ const phoneRequired=item?.requires_phone===true||item?.lookup_by==='phone';
+ $('utilityAccountLabel').textContent=item?.account_label||'Meter / account / smartcard number';
+ $('utilityAccount').placeholder=item?.lookup_by==='phone'?'Enter customer phone number':'Enter '+(item?.account_label||'account number').toLowerCase();
+ $('utilityPhoneField').classList.toggle('hidden',!phoneRequired);
+ $('utilityPhone').required=phoneRequired;
+ $('utilityAccount').disabled=!item;
+ $('utilityPhone').value='';
+ $('utilityLookupResult').classList.add('hidden');
+ $('utilityLookupBtn').disabled=!item;
+});
+$('utilityLookupBtn')?.addEventListener('click',async()=>{
+ const biller=$('utilityBillerSelect').value,account=$('utilityAccount').value.trim(),phone=$('utilityPhone').value.trim(),result=$('utilityLookupResult'),btn=$('utilityLookupBtn');
+ const item=utilityBillerRows.find(x=>String(x.key||x.code||'').toLowerCase()===biller);
+ if(!item||item.enabled!==true){result.textContent='This biller is not currently enabled by the supplier.';result.classList.remove('hidden');return;}
+ if(!account||account.length>30){result.textContent='Enter the account details (maximum 30 characters).';result.classList.remove('hidden');return;}
+ if(item.requires_phone===true&&!phone){result.textContent='Enter the customer phone number required for this service.';result.classList.remove('hidden');return;}
+ btn.disabled=true;btn.textContent='Verifying…';result.classList.remove('hidden');result.textContent='Checking the account with KiNG FLEXY. No payment is being made.';
+ try{
+  const params=new URLSearchParams({biller,account});if(phone)params.set('phone',phone);
+  const {data,error}=await supabase.functions.invoke('kingflexy-utility-lookup?'+params.toString(),{method:'GET'});
+  if(error)throw error;
+  if(!data?.success)throw new Error(data?.error||'Account lookup failed.');
+  const lookup=data.lookup||{},meters=Array.isArray(lookup.meters)?lookup.meters:[];
+  if(biller==='ecg'){
+   if(!meters.length){result.textContent='No linked meters were returned for that phone number. Check the number and try again.';return;}
+   result.replaceChildren();const heading=document.createElement('b');heading.textContent='Linked ECG meters — choose the correct meter for your records:';result.append(heading);
+   meters.forEach(m=>{const p=document.createElement('p');p.textContent=[m.name||'Account holder',m.meterNumber?'Meter: '+m.meterNumber:'',m.outstanding!=null?'Outstanding: GHS '+Number(m.outstanding).toFixed(2):''].filter(Boolean).join(' · ');result.append(p);});
+  }else{
+   result.textContent='Account verified: '+String(lookup.account_name||'Name not supplied')+'. Account: '+String(lookup.account_number||account)+'.'+(lookup.amount_due!=null?' Amount due: GHS '+Number(lookup.amount_due).toFixed(2)+'.':'')+(lookup.bouquet?' Package: '+String(lookup.bouquet)+'.':'')+' No payment has been made.';
+  }
+ }catch(error){result.textContent='Could not verify this account: '+(error?.message||'Please check the details and retry.');}
+ finally{btn.disabled=false;btn.textContent='Verify account';}
+});
 $('refreshUtilityBillers')?.addEventListener('click',()=>loadUtilityBillerCatalog(true));
 async function loadWallet(){if(!user)return false;const r=await supabase.from('wallets').select('balance').eq('user_id',user.id).maybeSingle();const ids=['walletBalance','topupBalance','airtimeBalance','billsBalance','dataBalance','transactionsBalance'];if(r.error){console.error('Wallet balance could not be loaded:',r.error);wallet=null;ids.forEach(id=>$(id).textContent='Unavailable');$('dataWalletInline').textContent='Unavailable';$('topupMsg').textContent='We could not load your wallet balance. Please refresh and try again. No payment or purchase has been made.';return false}wallet=Number(r.data?.balance||0);ids.forEach(id=>$(id).textContent=money(wallet));$('dataWalletInline').textContent=wallet.toFixed(2);return true}
 // Send a minimal Meta Purchase event only after the supplier-confirmed order is completed.
