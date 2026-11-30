@@ -2643,6 +2643,7 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
 </style>
 
 </head><body class="session-pending">
+<script>/* Keep the public homepage visible if the session restore request stalls. A later successful restore still opens the customer dashboard. */setTimeout(function(){document.body.classList.remove("session-pending")},3000);</script>
 <header class="top"><div class="nav"><div class="brand"><span class="logo">N</span><span>NetVanta</span></div><div class="navright"><button type="button" id="menuOpen" class="iconbtn menu-trigger hidden" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><button type="button" id="profileOpen" class="profileBtn hidden" aria-label="Open profile">◎</button><button type="button" id="navLogin" class="light">Log in</button><button type="button" id="navSignup" class="primary">Create account</button><button type="button" id="adminOpen" class="light hidden">Admin</button><button type="button" id="navLogout" class="outline hidden">Log out</button></div></div></header>
 <div id="drawerShade" class="drawerShade hidden"></div>
 <aside id="drawer" class="drawer hidden" aria-label="Main navigation" aria-hidden="true">
