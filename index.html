@@ -3230,10 +3230,14 @@ async function loadCommissionStandardCatalog(){
    const buy=price&&supplier?'<div style="font-weight:800;margin-top:9px">GHS '+money(price.retail_price)+'</div><label class="muted" style="display:block;margin-top:10px">Recipient phone<input type="tel" inputmode="tel" maxlength="20" data-cs-phone placeholder="0550200000" style="width:100%;margin-top:5px"></label><button class="btn primary" type="button" data-buy-commission-bundle data-value="'+esc(item.value)+'" data-pack="'+esc(item.pack)+'" style="width:100%;margin-top:9px">Buy bundle</button>':conflict?'<div class="muted" style="margin-top:9px">Temporarily unavailable — supplier details need correction.</div>':'<div class="muted" style="margin-top:9px">Coming soon — price not yet approved.</div>';
    return '<article class="stat" style="padding:15px"><small>'+esc(item.group)+'</small><b style="font-size:19px">'+esc(item.label)+'</b>'+buy+'</article>';
   };
-  cards.innerHTML=order.map(group=>{
-   const items=grouped[group];
-   return '<section style="grid-column:1/-1;margin-top:8px"><div class="head" style="margin:0 0 10px"><div><h3 style="margin:0;font-size:17px">'+esc(group)+'</h3><div class="muted">'+items.length+' of '+expected[group]+' packages listed</div></div></div><div class="grid">'+items.map(renderCard).join('')+'</div></section>';
-  }).join('');
+  const categoryNames={'Special Bundles':'Special Data','Normal Data Bundles':'Data Bundles','Social Media Bundles':'Social Bundles','Midnight Bundles':'Midnight Bundles','Video Bundles':'Video Bundles','Kokrokoo Bundles':'Kokrokoo Bundles'};
+  const itemsLabel=group=>group+' packages available to browse';
+  cards.innerHTML='<div class="mtn-category-tabs" role="tablist" aria-label="MTN bundle categories">'+order.map((group,i)=>'<button type="button" class="mtn-category-tab'+(i===0?' active':'')+'" role="tab" aria-selected="'+(i===0?'true':'false')+'" aria-controls="mtn-category-'+i+'" data-mtn-category="'+i+'"><span>'+esc(categoryNames[group])+'</span><small>'+grouped[group].length+'/'+expected[group]+'</small></button>').join('')+'</div>'+order.map((group,i)=>'<section class="mtn-category-section" id="mtn-category-'+i+'" role="tabpanel" '+(i===0?'':'hidden')+'><div class="mtn-category-heading"><div><h3>'+esc(categoryNames[group])+'</h3><p>'+itemsLabel(group)+'</p></div><span>'+grouped[group].length+' of '+expected[group]+' listed</span></div><div class="mtn-package-grid">'+grouped[group].map(renderCard).join('')+'</div></section>').join('');
+  cards.querySelectorAll('[data-mtn-category]').forEach(tab=>tab.addEventListener('click',()=>{
+   const index=tab.dataset.mtnCategory;
+   cards.querySelectorAll('[data-mtn-category]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});
+   cards.querySelectorAll('.mtn-category-section').forEach((section,i)=>{section.hidden=String(i)!==index});
+  }));
   cards.querySelectorAll('[data-buy-commission-bundle]').forEach(button=>button.addEventListener('click',async()=>{
    if(!user){alert('Please sign in before buying a bundle.');return}
    const phone=button.closest('article')?.querySelector('[data-cs-phone]')?.value.trim()||'';
@@ -4469,6 +4473,26 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
   }
   #customerPanel .customer-mobile-nav{bottom:env(safe-area-inset-bottom)}
 }
+</style>
+
+
+<style id="netvanta-mtn-category-layout">
+/* MTN Standard Bundles: horizontal category navigation and tidy package tiles */
+.mtn-category-tabs{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;padding:5px 2px 13px;margin:4px 0 16px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.mtn-category-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:116px;padding:12px 14px;border:1px solid #e0e8f2;border-radius:14px;background:#fff;color:#31445f;font-weight:800;text-align:left;scroll-snap-align:start;transition:background .18s,border-color .18s,transform .18s}
+.mtn-category-tab span{font-size:12px;white-space:nowrap}
+.mtn-category-tab small{font-size:10px;color:#7c8ba0;font-weight:700}
+.mtn-category-tab.active{background:#eaf2ff;border-color:#8db7f8;color:#1455bd;box-shadow:0 4px 13px #1769ff12}
+.mtn-category-section[hidden]{display:none!important}
+.mtn-category-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 13px;padding:0 2px}
+.mtn-category-heading h3{font-size:19px;margin:0;color:#10213d}
+.mtn-category-heading p{margin:5px 0 0;color:#718096;font-size:11px}
+.mtn-category-heading>span{flex:0 0 auto;padding:6px 9px;border-radius:99px;background:#f1f5fa;color:#61728a;font-size:10px;font-weight:800}
+.mtn-package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mtn-package-grid .stat{min-width:0;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;border-radius:15px;background:linear-gradient(145deg,#fff,#f9fbff);box-shadow:0 5px 16px #0b2b5008}
+.mtn-package-grid .stat b{font-size:clamp(18px,3vw,22px)!important;letter-spacing:-.5px}
+.mtn-package-grid .stat .muted{line-height:1.45;font-size:11px}
+@media(max-width:480px){.mtn-category-tab{min-width:108px;padding:11px 12px}.mtn-package-grid{gap:9px}.mtn-package-grid .stat{padding:12px!important;min-height:124px}.mtn-category-heading h3{font-size:17px}.mtn-category-heading>span{font-size:9px}}
 </style>
 
 </body></html>
