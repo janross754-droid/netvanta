@@ -3179,7 +3179,7 @@ function extractCommissionBundles(node,out=[],seen=new Set()){
 }
 async function loadCommissionStandardCatalog(){
  const status=$('commissionCatalogStatus'),cards=$('commissionCatalogCards');
- if(cards)cards.classList.toggle('mtn-catalog-layout',commissionCatalogNetwork==='MTN'||commissionCatalogNetwork==='Telecel');
+ if(cards)cards.classList.toggle('mtn-catalog-layout',commissionCatalogNetwork==='MTN'||commissionCatalogNetwork==='Telecel'||commissionCatalogNetwork==='AT');
  if(!status||!cards)return;
  status.textContent='Loading '+commissionCatalogNetwork+' Standard Bundles…';cards.innerHTML='';
  const [{data,error},{data:priceData,error:priceError}]=await Promise.all([
@@ -3293,6 +3293,37 @@ async function loadCommissionStandardCatalog(){
    const index=tab.dataset.telecelCategory;
    cards.querySelectorAll('[data-telecel-category]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});
    cards.querySelectorAll('.telecel-category-section').forEach((section,i)=>{section.hidden=String(i)!==index});
+  }));
+ }else{
+ if(commissionCatalogNetwork==='AT'){
+  const categoryOrder=['BigTime Bundles','Fuse Bundles','Sika Kokoo Bundles','XXL Family Bundles'];
+  const categoryFor=b=>{
+   const label=String(b.product_label||familyLabel(b)||'').toLowerCase();
+   if(label.includes('bigtime'))return 'BigTime Bundles';
+   if(label.includes('fuse'))return 'Fuse Bundles';
+   if(label.includes('sika kokoo'))return 'Sika Kokoo Bundles';
+   if(label.includes('xxl family'))return 'XXL Family Bundles';
+   return 'Other Bundles';
+  };
+  const grouped={};categoryOrder.concat('Other Bundles').forEach(k=>grouped[k]=[]);
+  const seen=new Set();
+  bundles.forEach(b=>{
+   const key=JSON.stringify([String(b.value??''),String(b.pack_id??'')]);
+   if(seen.has(key))return;
+   seen.add(key);grouped[categoryFor(b)].push(b);
+  });
+  const activeGroups=categoryOrder.concat('Other Bundles').filter(k=>grouped[k].length);
+  const renderATCard=b=>{
+   const value=String(b.value??''),pack=String(b.pack_id??'');
+   const price=prices.find(p=>p.service_family==='standard_bundle'&&p.network==='AT'&&String(p.supplier_product_value??'')===value&&String(p.supplier_pack_id??'')===pack);
+   const buy=price?'<div style="font-weight:800;margin-top:9px">GHS '+money(price.retail_price)+'</div><label class="muted" style="display:block;margin-top:10px">Recipient phone<input type="tel" inputmode="tel" maxlength="20" data-cs-phone placeholder="0550200000" style="width:100%;margin-top:5px"></label><button class="btn primary" type="button" data-buy-commission-bundle data-value="'+esc(value)+'" data-pack="'+esc(pack)+'" style="width:100%;margin-top:9px">Buy bundle</button>':'<div class="muted" style="margin-top:9px">Coming soon — price not yet approved.</div>';
+   return '<article class="stat" style="padding:15px"><small>'+esc(familyLabel(b))+'</small><b style="font-size:19px">'+esc(fmtSize(b))+'</b><div class="muted" style="margin-top:6px">'+esc(b.validity||'Validity not specified')+'</div>'+buy+'</article>';
+  };
+  cards.innerHTML='<div class="mtn-category-tabs at-category-tabs" role="tablist" aria-label="AT bundle categories">'+activeGroups.map((group,i)=>'<button type="button" class="mtn-category-tab'+(i===0?' active':'')+'" role="tab" aria-selected="'+(i===0?'true':'false')+'" aria-controls="at-category-'+i+'" data-at-category="'+i+'"><span>'+esc(group)+'</span><small>'+grouped[group].length+' packages</small></button>').join('')+'</div>'+activeGroups.map((group,i)=>'<section class="mtn-category-section at-category-section" id="at-category-'+i+'" role="tabpanel" '+(i===0?'':'hidden')+'><div class="mtn-category-heading"><div><h3>'+esc(group)+'</h3><p>Choose an AT '+esc(group.toLowerCase())+' package</p></div><span>'+grouped[group].length+' listed</span></div><div class="mtn-package-grid">'+grouped[group].map(renderATCard).join('')+'</div></section>').join('');
+  cards.querySelectorAll('[data-at-category]').forEach(tab=>tab.addEventListener('click',()=>{
+   const index=tab.dataset.atCategory;
+   cards.querySelectorAll('[data-at-category]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});
+   cards.querySelectorAll('.at-category-section').forEach((section,i)=>{section.hidden=String(i)!==index});
   }));
  }else{
  const unique=[...new Map(bundles.map((b,i)=>[String(b.value??b.pack_id??i),b])).values()];
