@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "NetVanta",
+  "short_name": "NetVanta",
+  "description": "Buy MTN, Telecel and AT data bundles in Ghana.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071a35",
+  "theme_color": "#071a35",
+  "icons": [
+    {"src": "/assets/netvanta-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
