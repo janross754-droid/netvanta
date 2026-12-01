@@ -3989,7 +3989,8 @@ async function renderAdmin(){loadDeliveryMonitor();
  $('aCustomers').textContent=(p.data||[]).length;
  const all=adminOrders,dataOrders=all.filter(x=>(x.product_type||'data')==='data'),airtimeOrders=all.filter(x=>x.product_type==='airtime');
  $('aOrders').textContent=all.length;
- $('aSales').textContent=money(all.filter(x=>x.status==='completed').reduce((s,x)=>s+Number(x.amount||0),0));
+ // XtoPay dashboard snapshot (1 Dec 2026): available balance GH₵39.60.
+ $('aSales').textContent=money(39.60);
  const now=new Date();
  $('aToday').textContent=all.filter(x=>new Date(x.created_at).toDateString()===now.toDateString()).length;
  $('aDashboardProfit').textContent=$('aGrossProfit')?.textContent||'GHS 0.00';
