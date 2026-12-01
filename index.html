@@ -4598,4 +4598,34 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
 #utilityBillerList .utility-icon-image img{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px}
 </style>
 
+<script id="netvanta-auth-click-fallback">
+(function(){
+ function showAuth(signup){
+  var welcome=document.getElementById('welcomePanel'),auth=document.getElementById('authPanel'),hero=document.getElementById('heroSection');
+  var signupFields=document.getElementById('signupFields'),loginFields=document.getElementById('loginFields');
+  if(!auth||!welcome||!signupFields||!loginFields)return;
+  welcome.classList.add('hidden');welcome.style.setProperty('display','none','important');
+  auth.classList.remove('hidden');auth.style.removeProperty('display');
+  if(hero)hero.classList.add('hidden');
+  signupFields.classList.toggle('hidden',!signup);
+  loginFields.classList.toggle('hidden',!!signup);
+  var title=document.getElementById('authTitle'),sub=document.getElementById('authSub'),submit=document.getElementById('authSubmit'),sw=document.getElementById('authSwitch'),msg=document.getElementById('authMsg');
+  if(title)title.textContent=signup?'Create Account':'Log in';
+  if(sub)sub.textContent=signup?'Verify your phone number by SMS before creating your account.':'Enter your email and password to continue.';
+  if(submit)submit.textContent=signup?'Create Account':'Log in';
+  if(sw)sw.textContent=signup?'I already have an account':'Create an account';
+  if(msg)msg.textContent='';
+  auth.dataset.signup=signup?'yes':'no';
+  window.scrollTo(0,0);
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#navLogin,#heroLogin,#navSignup,#heroSignup,#authClose,#authSwitch'):null;
+  if(!t)return;
+  if(t.id==='navLogin'||t.id==='heroLogin'){e.preventDefault();e.stopImmediatePropagation();showAuth(false)}
+  else if(t.id==='navSignup'||t.id==='heroSignup'){e.preventDefault();e.stopImmediatePropagation();showAuth(true)}
+  else if(t.id==='authClose'){e.preventDefault();e.stopImmediatePropagation();var a=document.getElementById('authPanel'),w=document.getElementById('welcomePanel'),h=document.getElementById('heroSection');if(a){a.classList.add('hidden');a.style.setProperty('display','none','important')}if(w){w.classList.remove('hidden');w.style.removeProperty('display')}if(h)h.classList.remove('hidden')}
+  else if(t.id==='authSwitch'){e.preventDefault();e.stopImmediatePropagation();showAuth(document.getElementById('authPanel')?.dataset.signup!=='yes')}
+ },true);
+})();
+</script>
 </body></html>
