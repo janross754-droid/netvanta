@@ -4687,4 +4687,9 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
  window.addEventListener('unhandledrejection',function(e){var reason=e.reason;window.netvantaAuthModuleError='Unhandled promise rejection: '+String(reason?.message||reason||'Unknown rejection');console.error('NetVanta unhandled promise rejection:',reason)});
 })();
 </script>
+<style id="hide-admin-bottom-navigation">
+@media(max-width:900px){
+  #adminPanel .admin-mobile-nav{display:none!important}
+}
+</style>
 </body></html>
