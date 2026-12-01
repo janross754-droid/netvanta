@@ -3444,9 +3444,9 @@ async function loadUtilityBillerCatalog(force=false){
    const enabled=item?.enabled===true;
    const card=document.createElement('article');card.className='utility-card';card.setAttribute('aria-disabled',String(!enabled));
    const icon=document.createElement('span');icon.className='utility-icon';
-   const brandText=/ecg|electric|power/i.test(name+' '+code)?'ECG':/water/i.test(name+' '+code)?'GWC':/dstv/i.test(name+' '+code)?'DStv':/gotv/i.test(name+' '+code)?'GOtv':/startimes/i.test(name+' '+code)?'StarTimes':name.slice(0,9);
-   icon.classList.add(/ecg|electric|power/i.test(name+' '+code)?'utility-logo-ecg':/water/i.test(name+' '+code)?'utility-logo-water':/dstv/i.test(name+' '+code)?'utility-logo-dstv':/gotv/i.test(name+' '+code)?'utility-logo-gotv':/startimes/i.test(name+' '+code)?'utility-logo-startimes':'utility-logo-generic');
-   icon.textContent=brandText;
+   const logoPath=/ecg|electric|power/i.test(name+' '+code)?'ecg.jpg':/water/i.test(name+' '+code)?'ghana-water.jpg':/dstv/i.test(name+' '+code)?'dstv.jpg':/gotv/i.test(name+' '+code)?'gotv.jpg':/startimes/i.test(name+' '+code)?'startimes.jpg':'';
+   if(logoPath){icon.classList.add('utility-icon-image');const img=document.createElement('img');img.src='/assets/billers/'+logoPath;img.alt=name+' logo';img.loading='lazy';img.decoding='async';icon.appendChild(img)}
+   else{icon.classList.add('utility-logo-generic');icon.textContent=name.slice(0,9)}
    const body=document.createElement('span'),title=document.createElement('b'),detail=document.createElement('small');title.textContent=name;detail.textContent=code.toUpperCase()+(item?.account_label?' · '+item.account_label:'');body.append(title,detail);
    const state=document.createElement('em');state.textContent=enabled?'Available':'Temporarily unavailable';card.append(icon,body,state);list.appendChild(card);
    if(select&&code&&enabled){const opt=document.createElement('option');opt.value=code;opt.textContent=name;select.append(opt);}
@@ -4584,6 +4584,11 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
 #utilityBillerList .utility-card small{font-size:12px;line-height:1.4;color:#718096;margin-top:5px}
 #utilityBillerList .utility-card em{margin:0;font-size:10px}
 @media(max-width:420px){#utilityBillerList .utility-card{min-height:165px;padding:13px;border-radius:19px}#utilityBillerList .utility-icon{width:72px;height:72px;flex-basis:72px}}
+</style>
+
+<style id="netvanta-biller-image-logos">
+#utilityBillerList .utility-icon-image{padding:5px;background:#f7f9fc;overflow:hidden}
+#utilityBillerList .utility-icon-image img{display:block;width:100%;height:100%;object-fit:contain;border-radius:12px}
 </style>
 
 </body></html>
