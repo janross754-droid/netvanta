@@ -3092,7 +3092,7 @@ async function loadCustomerCatalog(){
  select.innerHTML=html;
  const mtnPaused=wanted==='MTN';
  $('dataPay').disabled=mtnPaused;
- msg.textContent=mtnPaused?'This bundle option is temporarily unavailable. Your wallet will not be charged. Select another available network or bundle.':'Live supplier delivery is connected. Packages can be purchased subject to supplier availability.';
+ msg.textContent=mtnPaused?'':'Live supplier delivery is connected. Packages can be purchased subject to supplier availability.';
 }
 
 let commissionPricingRows=[];
