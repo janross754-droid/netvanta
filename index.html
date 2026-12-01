@@ -2992,13 +2992,18 @@ async function loadSupabaseBrowserSdk(src,mode='umd'){
 window.netvantaAuthModuleLoading=true;
 window.netvantaAuthModuleError='';
 try {
-  // Use the published UMD browser bundle directly. This avoids the ESM
-  // dependency graph, which can fail on mobile browsers or restricted networks.
+  // Prefer Supabase's documented ESM CDN entry point, then its documented
+  // UMD package entry points. Avoid hard-coding an internal dist file path.
   try {
-    await loadSupabaseBrowserSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js','umd');
-  } catch(primaryCdnError) {
-    console.warn('jsDelivr Supabase browser bundle failed; trying unpkg.',primaryCdnError);
-    await loadSupabaseBrowserSdk('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','umd');
+    await loadSupabaseBrowserSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm','module');
+  } catch(moduleCdnError) {
+    console.warn('Supabase ESM CDN failed; trying the browser-script CDN.',moduleCdnError);
+    try {
+      await loadSupabaseBrowserSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','umd');
+    } catch(primaryCdnError) {
+      console.warn('jsDelivr browser-script CDN failed; trying unpkg.',primaryCdnError);
+      await loadSupabaseBrowserSdk('https://unpkg.com/@supabase/supabase-js@2','umd');
+    }
   }
 } catch(sdkLoadError) {
   window.netvantaAuthModuleLoading=false;
@@ -4670,7 +4675,8 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
  }
  function actionUnavailable(label){
   var msg=document.getElementById('authMsg');
-  if(msg)msg.textContent=label+' could not start because the authentication script did not finish loading. Please refresh this page and try again.';
+  var detail=window.netvantaAuthModuleError?' Details: '+window.netvantaAuthModuleError:'';
+  if(msg)msg.textContent=label+' could not start because the authentication script did not finish loading.'+detail+' Please refresh this page and try again.';
  }
  // Capture auth actions independently of the main page's event-handler wiring.
  document.addEventListener('click',function(e){
