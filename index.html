@@ -3452,7 +3452,7 @@ async function buyDataWithWallet(){
   if(error){
    let message=error.message||'The order could not be submitted.';
    try{const body=await error.context.json();message=body.error||body.message||message}catch{}
-   $('dataCatalogMsg').textContent='We could not submit your order just now. Check My Orders before trying again.';
+   $('dataCatalogMsg').textContent='Order not submitted: '+message+' Check My Orders before trying again.';
    return;
   }
   if(!data?.success){
