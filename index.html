@@ -2989,24 +2989,24 @@ async function loadSupabaseBrowserSdk(src,mode='umd'){
   if(typeof window.supabase?.createClient!=='function') throw new Error('Supabase browser SDK did not expose createClient.');
   createClient=window.supabase.createClient;
 }
+window.netvantaAuthModuleLoading=true;
+window.netvantaAuthModuleError='';
 try {
-  // Prefer the ESM build: it does not depend on a CDN-created window global.
-  await loadSupabaseBrowserSdk('https://esm.sh/@supabase/supabase-js@2','module');
-} catch(primaryCdnError) {
-  console.warn('Primary Supabase ESM load failed; trying the jsDelivr UMD build.',primaryCdnError);
+  // Use the published UMD browser bundle directly. This avoids the ESM
+  // dependency graph, which can fail on mobile browsers or restricted networks.
   try {
-    await loadSupabaseBrowserSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','umd');
-  } catch(secondaryCdnError) {
-    console.warn('jsDelivr Supabase UMD load failed; trying the unpkg UMD file.',secondaryCdnError);
-    try {
-      await loadSupabaseBrowserSdk('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','umd');
-    } catch(fallbackCdnError) {
-      console.error('NetVanta could not load the Supabase browser SDK from the available CDNs.',fallbackCdnError);
-      const message=document.getElementById('authMsg');
-      if(message) message.textContent='Login service could not load. Please check your internet connection and try again later.';
-      throw fallbackCdnError;
-    }
+    await loadSupabaseBrowserSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js','umd');
+  } catch(primaryCdnError) {
+    console.warn('jsDelivr Supabase browser bundle failed; trying unpkg.',primaryCdnError);
+    await loadSupabaseBrowserSdk('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','umd');
   }
+} catch(sdkLoadError) {
+  window.netvantaAuthModuleLoading=false;
+  window.netvantaAuthModuleError=String(sdkLoadError?.message||sdkLoadError);
+  console.error('NetVanta could not load the Supabase browser SDK.',sdkLoadError);
+  const message=document.getElementById('authMsg');
+  if(message) message.textContent='Login service could not load: '+window.netvantaAuthModuleError;
+  throw sdkLoadError;
 }
 const supabase=createClient('https://fanpdxgbmzlsvkxgogfo.supabase.co','sb_publishable_NOjhK8y9NwDrxA8p0nkBZg_zGAXRVnK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const AUTH_STORAGE_KEY='sb-fanpdxgbmzlsvkxgogfo-auth-token';
