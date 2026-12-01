@@ -4418,19 +4418,28 @@ async function loadAdminAirtimeHistory(){
  if(!data?.length){target.innerHTML='<tr><td colspan="6" class="empty">No airtime purchases have been recorded yet.</td></tr>';return}
  target.innerHTML=data.map(o=>'<tr><td>'+date(o.created_at)+'</td><td>'+esc(o.network||'—')+'</td><td>'+esc(o.recipient_phone||'—')+'</td><td>'+money(o.amount)+'</td><td>'+esc(String(o.status||'unknown').replace(/_/g,' '))+'</td><td><span class="transaction-reference">'+esc(o.provider_reference||'—')+'</span></td></tr>').join('');
 }
-placeholder('adminCommissionPanel','Commission Wallet','KiNG FLEXY Commission Services earnings, kept separate from the shop spending wallet.');
+async function loadAdminCommissionActivity(){
+ const target=$('adminCommissionActivityRows');if(!target)return;
+ target.innerHTML='<tr><td colspan="5" class="empty">Loading completed service orders…</td></tr>';
+ const {data,error}=await supabase.from('commission_service_orders').select('created_at,service_family,network,product_label,amount,status,provider_reference').eq('status','completed').order('created_at',{ascending:false}).limit(100);
+ if(error){console.error('Commission service activity could not be loaded:',error);target.innerHTML='<tr><td colspan="5" class="empty">Service activity could not be loaded. Refresh this panel to try again.</td></tr>';return}
+ if(!data?.length){target.innerHTML='<tr><td colspan="5" class="empty">No completed Commission Services orders have been recorded yet.</td></tr>';return}
+ target.innerHTML=data.map(o=>'<tr><td>'+date(o.created_at)+'</td><td>'+esc(o.product_label||[o.network,o.service_family].filter(Boolean).join(' · ')||'Service order')+'</td><td>'+money(o.amount)+'</td><td>Not supplied</td><td><span class="transaction-reference">'+esc(o.provider_reference||'—')+'</span></td></tr>').join('');
+}
+placeholder('adminCommissionPanel','Commission Wallet','KiNG FLEXY supplier commissions, kept separate from NetVanta business profit and customer funds.');
 $('adminCommissionPanel').innerHTML=`
- <div class="head"><div><h2>Commission Wallet</h2><div class="muted">Earnings from KiNG FLEXY Commission Services · held in your supplier account, separate from the shop wallet</div></div><span class="pill" style="color:#9a6700;border-color:#f2d28a;background:#fff8e8">API connection pending</span></div>
- <div class="notice"><b>Commission Services key approved.</b><br>KiNG FLEXY confirms that eligible Commission Services transactions credit your dedicated Commission Wallet. Its published developer API does not currently document endpoints for reading this wallet's balance or history, or initiating a withdrawal. No balance is being guessed.</div>
+ <div class="head"><div><h2>Commission Wallet</h2><div class="muted">KiNG FLEXY Commission Services earnings · held and paid out by your supplier</div></div><span class="pill" style="color:#9a6700;border-color:#f2d28a;background:#fff8e8">Supplier wallet data unavailable</span></div>
+ <div class="notice"><b>Commission Services key approved and service orders are recorded.</b><br>KiNG FLEXY confirms eligible Commission Services transactions credit your dedicated Commission Wallet. The published API does not provide a documented balance, lifetime-history or withdrawal endpoint, so NetVanta cannot verify those wallet figures. Check the actual Commission Wallet in your KiNG FLEXY account.</div>
  <div class="grid">
-  <div class="stat"><small>Commission balance</small><b>Awaiting supplier API</b><span>Must be read directly from your KiNG FLEXY Commission Wallet</span></div>
-  <div class="stat"><small>Earned</small><b>Awaiting supplier API</b><span>Lifetime commission credits</span></div>
-  <div class="stat"><small>Withdrawn</small><b>Awaiting supplier API</b><span>Confirmed supplier-wallet withdrawals</span></div>
-  <div class="stat"><small>Withdraw</small><b>Managed by KiNG FLEXY</b><span>Withdraw your commission directly from your KiNG FLEXY supplier account. NetVanta will not move or hold these funds.</span></div>
+  <div class="stat"><small>Supplier commission balance</small><b>Check in KiNG FLEXY</b><span>Live supplier wallet balance is not exposed through the documented API</span></div>
+  <div class="stat"><small>Total commission earned</small><b>Not verified</b><span>Requires the supplier's commission ledger</span></div>
+  <div class="stat"><small>Total commission withdrawn</small><b>Not verified</b><span>Requires supplier withdrawal history</span></div>
+  <div class="stat"><small>Commission withdrawal</small><b>Via KiNG FLEXY</b><span>Withdraw directly from your supplier account. NetVanta does not hold or transfer these funds.</span></div>
  </div>
- <h3 style="font-size:16px;margin:20px 0 8px">Commission history</h3>
- <div class="tablewrap"><table><thead><tr><th>Date</th><th>Service</th><th>Reference</th><th>Commission</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="empty">History will load once KiNG FLEXY provides a Commission Wallet history endpoint.</td></tr></tbody></table></div>
- <div class="notice" style="margin-top:14px">Wallet separation: supplier spending funds pay for customer orders; Commission Wallet funds are your earned supplier commissions. NetVanta business profit and customer wallet balances remain separate. KiNG FLEXY remains responsible for holding and paying out your commission. Use its supplier wallet withdrawal controls; NetVanta only displays commission information when the supplier provides an authorised read-only connection.</div>
+ <h3 style="font-size:16px;margin:20px 0 8px">Completed service activity</h3>
+ <div class="muted" style="margin-bottom:8px">These are completed order records from NetVanta, not a supplier commission ledger. “Order amount” is what the customer paid; it is not the commission earned.</div>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Service</th><th>Order amount</th><th>Commission amount</th><th>Supplier reference</th></tr></thead><tbody id="adminCommissionActivityRows"><tr><td colspan="5" class="empty">Open this panel to load completed service orders.</td></tr></tbody></table></div>
+ <div class="notice" style="margin-top:14px">Wallet separation: supplier spending funds pay for customer orders; the KiNG FLEXY Commission Wallet holds supplier-paid commissions; NetVanta business profit is its own recorded markup; customer wallet balances remain separate. No order amount or NetVanta profit is presented as supplier commission.</div>
 `;
 
  const settingsPanel=$('adminSettingsPlaceholder');
@@ -4515,6 +4524,7 @@ $('adminCommissionPanel').innerHTML=`
   if(id==='adminSupportInboxPanel') target.classList.remove('chat-open');
   if(id==='pricingManagerPanel')loadCommissionPricingAdmin();
   if(id==='adminAirtimePanel')loadAdminAirtimeHistory();
+  if(id==='adminCommissionPanel')loadAdminCommissionActivity();
   if(id==='adminProfilePlaceholder' && user){const el=$('adminProfileEmail');if(el)el.textContent=user.email||user.user_metadata?.full_name||'Administrator account'}
   target.scrollIntoView({behavior:'auto',block:'start'});
  }
