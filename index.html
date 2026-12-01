@@ -3709,11 +3709,11 @@ async function loadCommissionServiceOrders(){
   const status=String(o.status||'pending');
   const refundConfirmed=!!o.supplier_refund_confirmed_at;
   const customerRefunded=!!o.customer_refunded_at;
-  const canCheck=!!o.id&&status!=='completed'&&!(status==='refunded'&&customerRefunded);
+  const canCheck=!!o.id&&(status!=='completed'||(o.service_family==='utility'&&!token))&&!(status==='refunded'&&customerRefunded);
   const refundNote=refundConfirmed?(customerRefunded?'Customer wallet refund completed':'Supplier refund confirmed; wallet refund will be retried when checked'):'';
-  const actionLabel=refundConfirmed&&!customerRefunded?'Retry wallet refund':'Check status';
+  const actionLabel=refundConfirmed&&!customerRefunded?'Retry wallet refund':(status==='completed'?'Refresh token':'Check status');
   const delivery=token?'<div class="muted" style="font-size:11px;margin-top:6px">ECG token: <b>'+esc(token)+'</b>'+(supplierTxn?'<br>ECG transaction ID: '+esc(supplierTxn):'')+'</div>':'';
-  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+(delivery)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+(canCheck?'<button class="btn soft" type="button" data-check-commission-order="'+esc(o.id)+'">'+actionLabel+'</button>':'—')+'</td></tr>';
+  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+(delivery)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+'<button class="btn soft" type="button" data-view-commission-order="'+esc(o.id)+'">View details</button>'+(canCheck?'<button class="btn soft" style="margin-left:6px" type="button" data-check-commission-order="'+esc(o.id)+'">'+actionLabel+'</button>':'')+'</td></tr>';
  }).join('');
  return true;
 }
@@ -3728,7 +3728,25 @@ async function checkCommissionServiceOrder(orderId,button){
  }catch(e){alert('Could not check this order. Your wallet was not changed.')}
  finally{if(button){button.disabled=false;button.textContent='Check status'}}
 }
-$('commissionOrdersRows')?.addEventListener('click',e=>{const b=e.target.closest('[data-check-commission-order]');if(b)checkCommissionServiceOrder(b.dataset.checkCommissionOrder,b)});
+$('commissionOrdersRows')?.addEventListener('click',async e=>{
+ const view=e.target.closest('[data-view-commission-order]');
+ if(view){
+  view.disabled=true;
+  try{
+   const {data,error}=await supabase.from('commission_service_orders').select('service_family,network,biller_name,product_label,recipient_phone,account_number,meter_number,amount,status,response_metadata,provider_reference,created_at').eq('id',view.dataset.viewCommissionOrder).eq('user_id',user.id).maybeSingle();
+   if(error||!data){alert('Order details could not be loaded. Please refresh My Orders.');return}
+   const meta=data.response_metadata&&typeof data.response_metadata==='object'?data.response_metadata:{};
+   const check=meta.last_status_check&&typeof meta.last_status_check==='object'?meta.last_status_check:{};
+   const token=String(check.delivery_token||meta.supplier_delivery?.token||'').trim();
+   const txn=String(check.supplier_transaction_id||meta.supplier_delivery?.transaction_id||'').trim();
+   alert('ORDER DETAILS\\n'+(data.biller_name||data.network||data.service_family)+'\\nAccount / meter: '+(data.meter_number||data.account_number||'—')+'\\nRecipient: '+(data.recipient_phone||'—')+'\\nAmount: '+money(data.amount)+'\\nStatus: '+data.status+'\\nSupplier reference: '+(data.provider_reference||'—')+'\\nECG token: '+(token||'Not available in NetVanta yet')+(txn?'\\nSupplier transaction ID: '+txn:''));
+  }catch(err){alert('Order details could not be loaded. Please try again.')}
+  finally{view.disabled=false}
+  return;
+ }
+ const b=e.target.closest('[data-check-commission-order]');
+ if(b)checkCommissionServiceOrder(b.dataset.checkCommissionOrder,b);
+});
 async function loadOrders(){const r=await supabase.from('orders').select('*').order('created_at',{ascending:false}).limit(500);if(r.error){console.error('Orders could not be loaded:',r.error);$('ordersRows').innerHTML='<tr><td colspan="6" class="empty">Unable to load orders. Please tap Refresh to try again.</td></tr>';$('recentOrders').textContent='Unable to load your recent orders. Please refresh and try again.';return false}orders=r.data||[];trackNewCompletedPurchases(orders);renderOrders();await loadCommissionServiceOrders();renderDashboard();if(isAdmin)await renderAdmin();return true}
 
 let deliveryMonitorLastLoaded=0,deliveryMonitorLoading=false;
