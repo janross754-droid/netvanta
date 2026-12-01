@@ -4695,8 +4695,8 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
   else if(t.id==='authClose'){e.preventDefault();e.stopImmediatePropagation();var a=document.getElementById('authPanel'),w=document.getElementById('welcomePanel'),h=document.getElementById('heroSection');if(a){a.classList.add('hidden');a.style.setProperty('display','none','important')}if(w){w.classList.remove('hidden');w.style.removeProperty('display')}if(h)h.classList.remove('hidden')}
   else if(t.id==='authSwitch'){e.preventDefault();e.stopImmediatePropagation();showAuth(document.getElementById('authPanel')?.dataset.signup!=='yes')}
  },true);
- window.addEventListener('error',function(e){if(/supabase|auth|module/i.test(String(e.message||'')))actionUnavailable('Authentication')});
- window.addEventListener('unhandledrejection',function(e){console.error('NetVanta unhandled promise rejection:',e.reason)});
+ window.addEventListener('error',function(e){var detail=String(e.message||e.error?.message||'Unknown JavaScript error');window.netvantaAuthModuleError='Runtime error: '+detail;console.error('NetVanta page script error:',e.error||e.message||e);if(/supabase|auth|module|script/i.test(detail))actionUnavailable('Authentication')});
+ window.addEventListener('unhandledrejection',function(e){var reason=e.reason;window.netvantaAuthModuleError='Unhandled promise rejection: '+String(reason?.message||reason||'Unknown rejection');console.error('NetVanta unhandled promise rejection:',reason)});
 })();
 </script>
 </body></html>
