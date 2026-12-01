@@ -2971,7 +2971,13 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
 </main><footer class="foot">© 2026 NetVanta. All rights reserved.<br><span>Founded and operated by Cmg · Founder &amp; Administrator</span><br><a href="mailto:cmgnetvanta@gmail.com" style="color:inherit">cmgnetvanta@gmail.com</a><br><nav aria-label="Legal and support links" style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px"><a href="privacy.html" style="color:inherit">Privacy Policy</a><a href="terms.html" style="color:inherit">Terms and Conditions</a><a href="refund-policy.html" style="color:inherit">Refund Policy</a><a href="contact.html" style="color:inherit">Contact Us</a></nav></footer><button id="chatFab" class="chatFab hidden" aria-label="Contact support">☏</button><button type="button" id="floatingRefresh" class="floating-refresh hidden" aria-label="Refresh dashboard" title="Drag to move · Tap to refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button>
 <script type="module">
 let createClient;
-async function loadSupabaseBrowserSdk(src){
+async function loadSupabaseBrowserSdk(src,mode='umd'){
+  if(mode==='module'){
+    const sdk=await import(src);
+    if(typeof sdk.createClient!=='function') throw new Error('Supabase ESM package did not export createClient.');
+    createClient=sdk.createClient;
+    return;
+  }
   await new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src=src;
@@ -2984,16 +2990,22 @@ async function loadSupabaseBrowserSdk(src){
   createClient=window.supabase.createClient;
 }
 try {
-  await loadSupabaseBrowserSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+  // Prefer the ESM build: it does not depend on a CDN-created window global.
+  await loadSupabaseBrowserSdk('https://esm.sh/@supabase/supabase-js@2','module');
 } catch(primaryCdnError) {
-  console.warn('Primary Supabase browser SDK CDN failed; trying fallback CDN.',primaryCdnError);
+  console.warn('Primary Supabase ESM load failed; trying the jsDelivr UMD build.',primaryCdnError);
   try {
-    await loadSupabaseBrowserSdk('https://unpkg.com/@supabase/supabase-js@2');
-  } catch(fallbackCdnError) {
-    console.error('NetVanta could not load the Supabase browser SDK from either CDN.',fallbackCdnError);
-    const message=document.getElementById('authMsg');
-    if(message) message.textContent='Login service could not load. Please check your internet connection and try again later.';
-    throw fallbackCdnError;
+    await loadSupabaseBrowserSdk('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','umd');
+  } catch(secondaryCdnError) {
+    console.warn('jsDelivr Supabase UMD load failed; trying the unpkg UMD file.',secondaryCdnError);
+    try {
+      await loadSupabaseBrowserSdk('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','umd');
+    } catch(fallbackCdnError) {
+      console.error('NetVanta could not load the Supabase browser SDK from the available CDNs.',fallbackCdnError);
+      const message=document.getElementById('authMsg');
+      if(message) message.textContent='Login service could not load. Please check your internet connection and try again later.';
+      throw fallbackCdnError;
+    }
   }
 }
 const supabase=createClient('https://fanpdxgbmzlsvkxgogfo.supabase.co','sb_publishable_NOjhK8y9NwDrxA8p0nkBZg_zGAXRVnK',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
