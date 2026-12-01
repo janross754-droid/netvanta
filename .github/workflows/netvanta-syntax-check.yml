@@ -13,12 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Extract and check inline module
+      - name: Extract and parse inline module
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-
           class Scripts(HTMLParser):
               def __init__(self):
                   super().__init__()
@@ -34,7 +33,6 @@ jobs:
                   if tag.lower() == "script" and self.current is not None:
                       self.items.append(self.current)
                       self.current = None
-
           parser = Scripts()
           parser.feed(Path("index.html").read_text(encoding="utf-8"))
           modules = [x for x in parser.items if x["attrs"].get("type") == "module"]
@@ -42,4 +40,21 @@ jobs:
               raise SystemExit(f"Expected one module script, found {len(modules)}")
           Path("/tmp/netvanta-main.mjs").write_text("".join(modules[0]["body"]), encoding="utf-8")
           PY
-          node --check /tmp/netvanta-main.mjs
+          npm install --no-save acorn
+          node - <<'JS'
+          const fs = require('fs');
+          const acorn = require('acorn');
+          const source = fs.readFileSync('/tmp/netvanta-main.mjs', 'utf8');
+          try {
+            acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'module', locations: true });
+            console.log('Main module syntax is valid.');
+          } catch (error) {
+            console.error('Module parse error:', error.message, error.loc);
+            const lines = source.split('\\n');
+            const line = error.loc?.line || lines.length;
+            for (let n = Math.max(1, line - 5); n <= Math.min(lines.length, line + 3); n++) {
+              console.error(String(n).padStart(5) + ': ' + lines[n - 1]);
+            }
+            process.exit(1);
+          }
+          JS
