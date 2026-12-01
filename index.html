@@ -3418,6 +3418,7 @@ async function loadCommissionStandardCatalog(){
  const enabledCount=cards.querySelectorAll('[data-buy-commission-bundle]').length;
  status.textContent=unique.length+' supplier packages loaded for '+commissionCatalogNetwork+'. '+enabledCount+' have an approved NetVanta price and can be purchased.'+(priceError?' Prices could not be loaded; checkout buttons are hidden.':'');
  return true;
+ }
 }
 document.querySelectorAll('[data-commission-network]').forEach(b=>b.onclick=()=>{commissionCatalogNetwork=b.dataset.commissionNetwork;document.querySelectorAll('[data-commission-network]').forEach(x=>x.classList.toggle('active',x===b));loadCommissionStandardCatalog()});
 $('refreshCommissionCatalog').onclick=loadCommissionStandardCatalog;
