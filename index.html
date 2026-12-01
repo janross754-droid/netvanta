@@ -2835,6 +2835,7 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
  <div id="utilityBillerList" class="utility-grid"><div class="empty">Loading supplier billers…</div></div>
  <div class="head" style="margin-top:22px"><div><h2>Verify bill account</h2><div class="muted">Check the account holder or linked meters before any payment.</div></div></div>
  <div class="field"><label for="utilityBillerSelect">Bill service</label><select id="utilityBillerSelect" disabled><option value="">Load enabled services first</option></select></div>
+ <div class="field hidden" id="utilityLookupModeField"><label for="utilityLookupMode">Find ECG meter using</label><select id="utilityLookupMode"><option value="phone">Phone number</option><option value="meter">Meter number</option></select></div>
  <div class="field"><label id="utilityAccountLabel" for="utilityAccount">Meter / account / smartcard number</label><input id="utilityAccount" maxlength="30" autocomplete="off" placeholder="Enter account number" disabled></div>
  <div class="field hidden" id="utilityPhoneField"><label for="utilityPhone">Customer phone number</label><input id="utilityPhone" maxlength="30" type="tel" autocomplete="tel" placeholder="e.g. 0240000000"></div>
  <button type="button" id="utilityLookupBtn" class="btn primary" disabled>Verify account</button>
@@ -3526,10 +3527,13 @@ async function loadUtilityBillerCatalog(force=false){
 $('utilityBillerSelect')?.addEventListener('change',()=>{
  const item=utilityBillerRows.find(x=>String(x.key||x.code||'').toLowerCase()===$('utilityBillerSelect').value);
  const phoneRequired=item?.requires_phone===true||item?.lookup_by==='phone'||item?.key==='ecg'||item?.key==='ghana_water';
- $('utilityAccountLabel').textContent=item?.account_label||'Meter / account / smartcard number';
- $('utilityAccount').placeholder=item?.lookup_by==='phone'?'Enter customer phone number':'Enter '+(item?.account_label||'account number').toLowerCase();
- $('utilityPhoneField').classList.toggle('hidden',!phoneRequired);
- $('utilityPhone').required=phoneRequired;
+ const isEcg=String(item?.key||item?.code||'').toLowerCase()==='ecg';
+ $('utilityLookupModeField').classList.toggle('hidden',!isEcg);
+ if(isEcg)$('utilityLookupMode').value='phone';
+ $('utilityAccountLabel').textContent=isEcg?'Phone number':(item?.account_label||'Meter / account / smartcard number');
+ $('utilityAccount').placeholder=isEcg?'Enter customer phone number':(item?.lookup_by==='phone'?'Enter customer phone number':'Enter '+(item?.account_label||'account number').toLowerCase());
+ $('utilityPhoneField').classList.toggle('hidden',isEcg?true:!phoneRequired);
+ $('utilityPhone').required=isEcg?false:phoneRequired;
  $('utilityAccount').disabled=!item;
  const amountInput=$('utilityPaymentAmount');
  amountInput.min=item?.min_amount!=null?String(item.min_amount):'0.01';
@@ -3548,7 +3552,8 @@ function resetCommissionUtilityVerification(){
 }
 function updateCommissionUtilityPayState(){
  const v=commissionUtilityVerified,amount=Number($('utilityPaymentAmount').value);
- const same=!!v&&v.biller===$('utilityBillerSelect').value&&v.account===$('utilityAccount').value.trim()&&v.phone===$('utilityPhone').value.trim();
+ const currentPhone=v?.biller==='ecg'&&$('utilityLookupMode').value==='phone'?$('utilityAccount').value.trim():$('utilityPhone').value.trim();
+ const same=!!v&&v.biller===$('utilityBillerSelect').value&&v.account===$('utilityAccount').value.trim()&&v.phone===currentPhone;
  const min=Number($('utilityPaymentAmount').min||0.01),max=Number($('utilityPaymentAmount').max||Infinity);
  const ready=same&&(v.biller!=='ecg'||!!v.meter_number)&&Number.isFinite(amount)&&amount>=min&&amount<=max&&amount>0;
  $('utilityPaymentAmount').disabled=!same;
@@ -3556,16 +3561,26 @@ function updateCommissionUtilityPayState(){
  if(!ready)$('utilityReviewPanel').classList.add('hidden');
 }
 $('utilityBillerSelect')?.addEventListener('change',resetCommissionUtilityVerification);
+$('utilityLookupMode')?.addEventListener('change',()=>{
+ resetCommissionUtilityVerification();
+ const byPhone=$('utilityLookupMode').value==='phone';
+ $('utilityAccountLabel').textContent=byPhone?'Phone number':'Meter number';
+ $('utilityAccount').placeholder=byPhone?'Enter customer phone number':'Enter ECG meter number';
+ $('utilityPhoneField').classList.toggle('hidden',byPhone);
+ $('utilityPhone').required=!byPhone;
+ $('utilityPhone').value='';
+});
 $('utilityAccount')?.addEventListener('input',resetCommissionUtilityVerification);
 $('utilityPhone')?.addEventListener('input',resetCommissionUtilityVerification);
 $('utilityPaymentAmount')?.addEventListener('input',updateCommissionUtilityPayState);
 $('utilityLookupBtn')?.addEventListener('click',async()=>{
- const biller=$('utilityBillerSelect').value,account=$('utilityAccount').value.trim(),phone=$('utilityPhone').value.trim(),result=$('utilityLookupResult'),btn=$('utilityLookupBtn');
+ const biller=$('utilityBillerSelect').value,account=$('utilityAccount').value.trim(),result=$('utilityLookupResult'),btn=$('utilityLookupBtn');
+ const phone=biller==='ecg'&&$('utilityLookupMode').value==='phone'?account:$('utilityPhone').value.trim();
  resetCommissionUtilityVerification();
  const item=utilityBillerRows.find(x=>String(x.key||x.code||'').toLowerCase()===biller);
  if(!item||item.enabled!==true){result.textContent='This biller is not currently enabled by the supplier.';result.classList.remove('hidden');return;}
  if(!account||account.length>30){result.textContent='Enter the account details (maximum 30 characters).';result.classList.remove('hidden');return;}
- if((item.requires_phone===true||biller==='ecg'||biller==='ghana_water')&&!phone){result.textContent='Enter the customer phone number required for this service.';result.classList.remove('hidden');return;}
+ if((item.requires_phone===true||biller==='ghana_water'||(biller==='ecg'&&$('utilityLookupMode').value==='meter'))&&!phone){result.textContent='Enter the customer phone number required for this service.';result.classList.remove('hidden');return;}
  btn.disabled=true;btn.textContent='Verifying…';result.classList.remove('hidden');result.textContent='Checking the account with KiNG FLEXY. No payment is being made.';
  try{
   const params=new URLSearchParams({biller,account});if(phone)params.set('phone',phone);
@@ -3579,7 +3594,7 @@ $('utilityLookupBtn')?.addEventListener('click',async()=>{
    result.replaceChildren();const heading=document.createElement('b');heading.textContent='Choose the exact ECG meter to pay:';result.append(heading);
    const select=document.createElement('select');select.id='utilitySelectedMeter';select.style.width='100%';select.style.marginTop='10px';
    const first=document.createElement('option');first.value='';first.textContent='Select a meter';select.append(first);
-   meters.forEach(m=>{const option=document.createElement('option');option.value=String(m.meterNumber||'');option.textContent=[m.name||'Account holder','Meter: '+String(m.meterNumber||''),m.outstanding!=null?'Outstanding GHS '+Number(m.outstanding).toFixed(2):''].filter(Boolean).join(' · ');select.append(option)});
+   meters.forEach(m=>{const option=document.createElement('option');option.value=String(m.meterNumber||'');const due=m.outstanding!=null?(Number(m.outstanding)<=0?'No balance due':'Outstanding GHS '+Number(m.outstanding).toFixed(2)):'';option.textContent=[m.name||'Account holder',String(m.meterNumber||''),due].filter(Boolean).join(' · ');select.append(option)});
    select.addEventListener('change',()=>{commissionUtilityVerified.meter_number=select.value||null;updateCommissionUtilityPayState()});
    result.append(select);
    result.append(document.createTextNode(' The phone/account lookup is verified; select the correct meter before payment.'));
