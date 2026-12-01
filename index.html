@@ -4619,12 +4619,13 @@ body:has(#customerPanel:not(.hidden)) main>section.panel:not(#customerPanel){wid
   window.scrollTo(0,0);
  }
  document.addEventListener('click',function(e){
-  var t=e.target&&e.target.closest?e.target.closest('#navLogin,#heroLogin,#navSignup,#heroSignup,#authClose,#authSwitch'):null;
+  var t=e.target&&e.target.closest?e.target.closest('#navLogin,#heroLogin,#navSignup,#heroSignup,#authClose,#authSwitch,#authSubmit'):null;
   if(!t)return;
   if(t.id==='navLogin'||t.id==='heroLogin'){e.preventDefault();e.stopImmediatePropagation();showAuth(false)}
   else if(t.id==='navSignup'||t.id==='heroSignup'){e.preventDefault();e.stopImmediatePropagation();showAuth(true)}
   else if(t.id==='authClose'){e.preventDefault();e.stopImmediatePropagation();var a=document.getElementById('authPanel'),w=document.getElementById('welcomePanel'),h=document.getElementById('heroSection');if(a){a.classList.add('hidden');a.style.setProperty('display','none','important')}if(w){w.classList.remove('hidden');w.style.removeProperty('display')}if(h)h.classList.remove('hidden')}
   else if(t.id==='authSwitch'){e.preventDefault();e.stopImmediatePropagation();showAuth(document.getElementById('authPanel')?.dataset.signup!=='yes')}
+   else if(t.id==='authSubmit'){e.preventDefault();e.stopImmediatePropagation();var b=t;if(b.disabled)return;if(typeof window.submitAuth==='function'){window.submitAuth()}else{var m=document.getElementById('authMsg');if(m)m.textContent='Login service is still loading. Please refresh the page and try again.'}}
  },true);
 })();
 </script>
