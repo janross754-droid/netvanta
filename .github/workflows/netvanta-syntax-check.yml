@@ -13,16 +13,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Extract and check inline scripts
+      - name: Extract and check inline module
         run: |
           python3 - <<'PY'
-          import re
+          from html.parser import HTMLParser
           from pathlib import Path
-          html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>', html, re.I)
-          modules = [body for attrs, body in scripts if re.search(r'type=["\\']module["\\']', attrs, re.I)]
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.current = {"attrs": dict(attrs), "body": []}
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current["body"].append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.items.append(self.current)
+                      self.current = None
+
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          modules = [x for x in parser.items if x["attrs"].get("type") == "module"]
           if len(modules) != 1:
               raise SystemExit(f"Expected one module script, found {len(modules)}")
-          Path("/tmp/netvanta-main.mjs").write_text(modules[0], encoding="utf-8")
+          Path("/tmp/netvanta-main.mjs").write_text("".join(modules[0]["body"]), encoding="utf-8")
           PY
           node --check /tmp/netvanta-main.mjs
