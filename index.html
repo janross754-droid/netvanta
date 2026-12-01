@@ -2980,6 +2980,13 @@ const ADMIN='princeafful079@gmail.com', $=id=>document.getElementById(id);
 
 
 let user=null,isAdmin=false,profile=null,wallet=0,orders=[],transactions=[],activeFilter='all',airNetwork='MTN',dataNetwork='MTN',customerConversation=null,adminConversations=[],activeAdminConversation=null,adminProfileMap={},adminCustomers=[],adminOrders=[],adminWalletMap={},signupOtpChallenge=null,signupOtpVerifiedPhone=null,signupOtpToken=null,profileOtpChallenge=null;
+// Bind the public authentication controls immediately, before dashboard initialization.
+$('navLogin').onclick=$('heroLogin').onclick=()=>openAuth(false);
+$('navSignup').onclick=$('heroSignup').onclick=()=>openAuth(true);
+$('authSubmit').onclick=submitAuth;
+$('authSwitch').onclick=()=>openAuth($('authPanel').dataset.signup!=='yes');
+$('authClose').onclick=()=>page(user?(isAdmin?'adminPanel':'customerPanel'):'welcomePanel');
+
 const pages=['welcomePanel','authPanel','passwordResetPanel','customerPanel','topupPanel','airtimePanel','billsPanel','dataPanel','standardBundlesPanel','ordersPanel','transactionsPanel','pendingPaymentsPanel','profilePanel','supportPanel','adminPanel'];
 initAdminWorkspace();
 const money=n=>'GHS '+Number(n||0).toFixed(2);
