@@ -3589,7 +3589,11 @@ $('utilityPayBtn')?.addEventListener('click',async()=>{
  button.disabled=true;button.textContent='Submitting…';$('utilityPaymentStatus').textContent='Submitting your bill payment securely. Do not submit it again.';
  try{
   const {data:result,error}=await supabase.functions.invoke('kingflexy-commission-purchase',{body:{service_family:'utility',biller:v.biller,account:v.account,meter_number:v.meter_number,phone:v.phone,amount,reference}});
-  if(error||!result?.success){$('utilityPaymentStatus').textContent=result?.error||error?.message||'Payment could not be confirmed. Check My Orders before retrying.';if(result?.order_id)$('utilityPaymentStatus').textContent+=' Order: '+result.order_id;return}
+  let functionErrorMessage='';
+  if(error?.context&&typeof error.context.json==='function'){
+   try{const payload=await error.context.json();functionErrorMessage=payload?.error||payload?.message||payload?.msg||''}catch{}
+  }
+  if(error||!result?.success){$('utilityPaymentStatus').textContent=result?.error||functionErrorMessage||error?.message||'Payment could not be confirmed. Check My Orders before retrying.';if(result?.order_id)$('utilityPaymentStatus').textContent+=' Order: '+result.order_id;return}
   try{sessionStorage.removeItem(storageKey)}catch{}
   $('utilityPaymentStatus').textContent='Payment submitted. Status: '+result.status+'. Supplier reference: '+result.provider_reference+'. Track it in My Orders.';
   await loadWallet();await loadOrders();
