@@ -3977,11 +3977,12 @@ async function loadSupplierStatusAudit(){
  return true;
 }
 async function renderAdmin(){loadDeliveryMonitor();
- const [p,o,w,t]=await Promise.all([
+ const [p,o,w,t,profitWallet]=await Promise.all([
   supabase.from('profiles').select('id,first_name,last_name,full_name,email,phone,country,created_at').order('created_at',{ascending:false}),
   supabase.from('orders').select('*').order('created_at',{ascending:false}).limit(1000),
   supabase.from('wallets').select('user_id,balance'),
-  supabase.from('transactions').select('user_id,type,amount,status,reference,description,created_at').order('created_at',{ascending:false}).limit(100)
+  supabase.from('transactions').select('user_id,type,amount,status,reference,description,created_at').order('created_at',{ascending:false}).limit(100),
+  supabase.from('business_profit_wallet').select('total_earned').eq('id',true).maybeSingle()
  ]);
  if(p.error||o.error||w.error||t.error){const err=p.error||o.error||w.error||t.error;console.error('Admin dashboard refresh failed:',err);$('adminRefreshStatus').textContent='Refresh failed: '+err.message;return false}
  adminCustomers=p.data||[];adminOrders=o.data||[];adminWalletMap=Object.fromEntries((w.data||[]).map(x=>[x.user_id,Number(x.balance||0)]));adminProfileMap=Object.fromEntries(adminCustomers.map(x=>[x.id,x]));
@@ -4028,7 +4029,7 @@ async function renderAdmin(){loadDeliveryMonitor();
  const completed=all.filter(x=>String(x.status||'').toLowerCase()==='completed');
  const settled=completed.filter(x=>Boolean(x.profit_settled_at));
  $('aSupplierCosts').textContent=money(settled.reduce((sum,x)=>sum+Number(x.supplier_cost||0),0));
- $('aGrossProfit').textContent=money(settled.reduce((sum,x)=>sum+Number(x.profit_amount||0),0));
+ $('aGrossProfit').textContent=money(profitWallet.data?.total_earned ?? settled.reduce((sum,x)=>sum+Number(x.profit_amount||0),0));
  $('aDashboardProfit').textContent=$('aGrossProfit').textContent;
  renderAdminOverviewExtras();
  $('aOpenOrderValue').textContent=money(all.filter(x=>['pending','processing','queued','blacklisted'].includes(String(x.status||'').toLowerCase())).reduce((sum,x)=>sum+Number(x.amount||0),0));
