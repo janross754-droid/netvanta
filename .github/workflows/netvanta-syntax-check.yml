@@ -1,0 +1,28 @@
+name: NetVanta JavaScript syntax check
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/netvanta-syntax-check.yml'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract and check inline scripts
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>', html, re.I)
+          modules = [body for attrs, body in scripts if re.search(r'type=["\\']module["\\']', attrs, re.I)]
+          if len(modules) != 1:
+              raise SystemExit(f"Expected one module script, found {len(modules)}")
+          Path("/tmp/netvanta-main.mjs").write_text(modules[0], encoding="utf-8")
+          PY
+          node --check /tmp/netvanta-main.mjs
