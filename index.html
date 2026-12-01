@@ -4232,9 +4232,9 @@ function refreshCommissionAirtimeQuote(){
   button.textContent='Pay GHS 0.00 →';
   return;
  }
- const fee=money(amount*0.10),total=money(amount+fee);
- status.textContent='Airtime: GHS '+money(amount)+' · NetVanta fee (10%): GHS '+fee.toFixed(2)+' · Total: GHS '+total.toFixed(2)+'. Recipient gets GHS '+money(amount)+'.';
- button.textContent='Pay GHS '+total.toFixed(2)+' →';
+ const fee=amount*0.10,total=amount+fee;
+ status.textContent='Airtime: '+money(amount)+' · NetVanta fee (10%): '+money(fee)+' · Total: '+money(total)+'. Recipient gets '+money(amount)+'.';
+ button.textContent='Pay '+money(total)+' →';
  button.disabled=false;
 }
 async function buyCommissionAirtime(){
@@ -4242,8 +4242,8 @@ async function buyCommissionAirtime(){
  const button=$('airtimePay'),phone=$('airtimePhone').value.trim(),amount=Number($('airtimeAmount').value),network=airNetwork==='AirtelTigo'?'AT':airNetwork;
  if(!/^[0-9+ -]{8,20}$/.test(phone)){alert('Enter a valid recipient phone number.');return}
  if(!Number.isFinite(amount)||amount<1||amount>100){alert('Enter an airtime amount from GHS 1.00 to GHS 100.00.');await refreshCommissionAirtimeQuote();return}
- const serviceFee=money(amount*0.10),total=money(amount+serviceFee);
- if(!confirm('Confirm '+network+' airtime to '+phone+'?\nAirtime amount: GHS '+money(amount).toFixed(2)+'\nNetVanta service fee (10%): GHS '+serviceFee.toFixed(2)+'\nTotal to pay: GHS '+total.toFixed(2)+'\nThe recipient receives GHS '+money(amount).toFixed(2)+'.'))return;
+ const serviceFee=amount*0.10,total=amount+serviceFee;
+ if(!confirm('Confirm '+network+' airtime to '+phone+'?\nAirtime amount: '+money(amount)+'\nNetVanta service fee (10%): '+money(serviceFee)+'\nTotal to pay: '+money(total)+'\nThe recipient receives '+money(amount)+'.'))return;
  const storageKey='netvanta-commission-airtime:'+user.id+':'+network+':'+amount+':'+phone;
  let reference='';try{reference=sessionStorage.getItem(storageKey)||''}catch{}
  if(!reference){reference=crypto.randomUUID();try{sessionStorage.setItem(storageKey,reference)}catch{}}
