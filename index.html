@@ -3623,12 +3623,12 @@ $('utilityPayBtn')?.addEventListener('click',()=>{
   'Paying for: '+name,
   (v.biller==='ecg'?'Meter number: ':'Account number: ')+(v.meter_number||v.account),
   v.phone?'Phone: '+v.phone:'',
-  'Amount: GHS '+money(amount),
-  'Wallet after payment: GHS '+money(walletAfter)
+  'Amount: '+money(amount),
+  'Wallet after payment: '+money(walletAfter)
  ].filter(Boolean);
  $('utilityReviewDetails').textContent=details.join('\n');
  $('utilityReviewDetails').style.whiteSpace='pre-line';
- $('utilityConfirmPayBtn').textContent='Pay GHS '+money(amount);
+ $('utilityConfirmPayBtn').textContent='Pay '+money(amount);
  $('utilityReviewPanel').classList.remove('hidden');
  $('utilityPaymentStatus').textContent='Check the biller, account and amount carefully before confirming.';
 });
