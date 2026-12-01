@@ -3661,9 +3661,8 @@ $('utilityConfirmPayBtn')?.addEventListener('click',async()=>{
   try{sessionStorage.setItem(storageKey+':accepted','1')}catch{}
   $('utilityReviewPanel').classList.add('hidden');
   $('utilityPayBtn').disabled=true;
-  $('utilityPaymentStatus').textContent='Payment received. Status: '+String(result.status||'processing')+'. Supplier reference: '+String(result.provider_reference||'pending confirmation')+'. Track it in My Orders. The ECG token will appear when KiNG FLEXY confirms delivery.';
-  if(result.delivery_token)$('utilityPaymentStatus').textContent+=' ECG token: '+result.delivery_token;
-  if(result.supplier_transaction_id)$('utilityPaymentStatus').textContent+=' ECG transaction ID: '+result.supplier_transaction_id;
+  $('utilityPaymentStatus').textContent='Payment received. Status: '+String(result.status||'processing')+'. Supplier reference: '+String(result.provider_reference||'pending confirmation')+'. Track it in My Orders. For ECG payments, ECG Ghana sends the token directly to your registered phone by SMS.';
+  if(result.supplier_transaction_id)$('utilityPaymentStatus').textContent+=' Supplier transaction ID: '+result.supplier_transaction_id;
   await loadWallet();await loadOrders();
  }catch(e){
   $('utilityPaymentStatus').textContent='Connection interrupted. Check My Orders before trying again; the same checkout reference has been retained. Do not create a new payment until the order is checked.';
@@ -3702,18 +3701,13 @@ async function loadCommissionServiceOrders(){
  const labels={standard_bundle:'Standard Bundle',airtime:'Airtime',utility:'Utility Bill'};
  target.innerHTML=data.map(o=>{
   const details=o.recipient_phone||o.meter_number||o.account_number||'—';
-  const meta=o.response_metadata&&typeof o.response_metadata==='object'?o.response_metadata:{};
-  const check=meta.last_status_check&&typeof meta.last_status_check==='object'?meta.last_status_check:{};
-  const token=String(check.delivery_token||meta.supplier_delivery?.token||'').trim();
-  const supplierTxn=String(check.supplier_transaction_id||meta.supplier_delivery?.transaction_id||'').trim();
   const status=String(o.status||'pending');
   const refundConfirmed=!!o.supplier_refund_confirmed_at;
   const customerRefunded=!!o.customer_refunded_at;
-  const canCheck=!!o.id&&(status!=='completed'||(o.service_family==='utility'&&!token))&&!(status==='refunded'&&customerRefunded);
+  const canCheck=!!o.id&&status!=='completed'&&!(status==='refunded'&&customerRefunded);
   const refundNote=refundConfirmed?(customerRefunded?'Customer wallet refund completed':'Supplier refund confirmed; wallet refund will be retried when checked'):'';
-  const actionLabel=refundConfirmed&&!customerRefunded?'Retry wallet refund':(status==='completed'?'Refresh token':'Check status');
-  const delivery=token?'<div class="muted" style="font-size:11px;margin-top:6px">ECG token: <b>'+esc(token)+'</b>'+(supplierTxn?'<br>ECG transaction ID: '+esc(supplierTxn):'')+'</div>':'';
-  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+(delivery)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+'<button class="btn soft" type="button" data-view-commission-order="'+esc(o.id)+'">View details</button>'+(canCheck?'<button class="btn soft" style="margin-left:6px" type="button" data-check-commission-order="'+esc(o.id)+'">'+actionLabel+'</button>':'')+'</td></tr>';
+  const actionLabel=refundConfirmed&&!customerRefunded?'Retry wallet refund':'Check status';
+  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+'<button class="btn soft" type="button" data-view-commission-order="'+esc(o.id)+'">View details</button>'+(canCheck?'<button class="btn soft" style="margin-left:6px" type="button" data-check-commission-order="'+esc(o.id)+'">'+actionLabel+'</button>':'')+'</td></tr>';
  }).join('');
  return true;
 }
@@ -3735,11 +3729,7 @@ $('commissionOrdersRows')?.addEventListener('click',async e=>{
   try{
    const {data,error}=await supabase.from('commission_service_orders').select('service_family,network,biller_name,product_label,recipient_phone,account_number,meter_number,amount,status,response_metadata,provider_reference,created_at').eq('id',view.dataset.viewCommissionOrder).eq('user_id',user.id).maybeSingle();
    if(error||!data){alert('Order details could not be loaded. Please refresh My Orders.');return}
-   const meta=data.response_metadata&&typeof data.response_metadata==='object'?data.response_metadata:{};
-   const check=meta.last_status_check&&typeof meta.last_status_check==='object'?meta.last_status_check:{};
-   const token=String(check.delivery_token||meta.supplier_delivery?.token||'').trim();
-   const txn=String(check.supplier_transaction_id||meta.supplier_delivery?.transaction_id||'').trim();
-   alert('ORDER DETAILS\\n'+(data.biller_name||data.network||data.service_family)+'\\nAccount / meter: '+(data.meter_number||data.account_number||'—')+'\\nRecipient: '+(data.recipient_phone||'—')+'\\nAmount: '+money(data.amount)+'\\nStatus: '+data.status+'\\nSupplier reference: '+(data.provider_reference||'—')+'\\nECG token: '+(token||'Not available in NetVanta yet')+(txn?'\\nSupplier transaction ID: '+txn:''));
+   alert('ORDER DETAILS\\n'+(data.biller_name||data.network||data.service_family)+'\\nAccount / meter: '+(data.meter_number||data.account_number||'—')+'\\nRecipient: '+(data.recipient_phone||'—')+'\\nAmount: '+money(data.amount)+'\\nStatus: '+data.status+'\\nSupplier reference: '+(data.provider_reference||'—')+(String(data.biller_name||'').toLowerCase().includes('ecg')?'\\nECG Ghana sends the token directly to the registered phone by SMS.':''));
   }catch(err){alert('Order details could not be loaded. Please try again.')}
   finally{view.disabled=false}
   return;
