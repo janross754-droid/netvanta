@@ -3088,9 +3088,8 @@ async function loadCustomerCatalog(){
   html+='<optgroup label="'+esc(wanted)+'">'+ordered.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.bundle_name)+' — '+money(p.selling_price)+'</option>').join('')+'</optgroup>';
  }
  select.innerHTML=html;
- const mtnPaused=wanted==='MTN';
- $('dataPay').disabled=mtnPaused;
- msg.textContent=mtnPaused?'':'Live supplier delivery is connected. Packages can be purchased subject to supplier availability.';
+ $('dataPay').disabled=false;
+ msg.textContent='Live supplier delivery is connected. Packages can be purchased subject to supplier availability.';
 }
 
 let commissionPricingRows=[];
@@ -3439,7 +3438,7 @@ async function buyDataWithWallet(){
  if(!/^0[235]\d{8}$/.test(phone)){$('dataCatalogMsg').textContent='Enter a valid 10-digit Ghana phone number.';return}
  const {data:product,error:productError}=await supabase.from('product_catalog').select('id,bundle_name,network,selling_price,supplier_cost').eq('id',productId).eq('is_active',true).maybeSingle();
  if(productError||!product){$('dataCatalogMsg').textContent='This package is no longer available. Refresh the catalogue.';return}
- const deliveryNote=String(product.network).toUpperCase()==='MTN'?' MTN ordering is currently paused until 1 December 2026. No wallet funds will be taken.':' Delivery timing depends on supplier availability.';
+ const deliveryNote=' Delivery timing depends on supplier availability.';
  if(!confirm('Confirm '+product.bundle_name+' for '+phone+' at '+money(product.selling_price)+'? The amount will be deducted from your NetVanta wallet once.'+deliveryNote))return;
  const storageKey='netvanta-order:'+user.id+':'+productId+':'+phone;
  let idempotencyKey='';
