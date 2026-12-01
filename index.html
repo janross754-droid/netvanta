@@ -2840,8 +2840,16 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
  <button type="button" id="utilityLookupBtn" class="btn primary" disabled>Verify account</button>
  <div id="utilityLookupResult" class="notice hidden" role="status" aria-live="polite"></div>
  <div class="field" style="margin-top:14px"><label for="utilityPaymentAmount">Payment amount (GHS)</label><input id="utilityPaymentAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" disabled></div>
- <button type="button" id="utilityPayBtn" class="btn primary" disabled>Pay utility bill</button>
- <div id="utilityPaymentStatus" class="notice" role="status" aria-live="polite">Verify the account first. The payment amount is charged at face value.</div>
+ <button type="button" id="utilityPayBtn" class="btn primary" disabled>Review payment →</button>
+ <div id="utilityReviewPanel" class="notice hidden" aria-live="polite">
+  <strong>Review payment</strong>
+  <div id="utilityReviewDetails" style="margin:9px 0;line-height:1.7"></div>
+  <div class="row" style="margin-top:12px">
+   <button type="button" id="utilityConfirmPayBtn" class="btn primary">Confirm payment</button>
+   <button type="button" id="utilityChangeAmountBtn" class="btn soft">Change amount</button>
+  </div>
+ </div>
+ <div id="utilityPaymentStatus" class="notice" role="status" aria-live="polite">Verify the account first. Review all details before confirming a payment.</div>
  </section>
 <section id="dataPanel" class="panel hidden"><div class="head"><div><h2>Data Bundles</h2><div class="muted">Buy MTN, Telecel and AT data bundles. Delivery timing depends on the selected bundle and supplier availability.</div></div><button class="btn soft" data-back>← Back</button></div><div id="mtnOutageNotice" role="status" aria-live="polite" style="margin:14px 0;padding:14px 16px;border:1px solid #f3cf83;border-left:4px solid #d97706;border-radius:12px;background:#fff8e8;color:#713f12"><strong style="display:block;margin-bottom:4px">MTN UP2U delivery notice</strong><span style="font-size:13px;line-height:1.5">MTN UP2U ordering is temporarily paused until <b>1 December 2026</b> while the supplier distribution limit resets. Please do not submit MTN orders before then. Telecel and AT bundles remain available as usual.</span></div><div class="wallet"><div><small>WALLET BALANCE</small><h2 id="dataBalance">GHS 0.00</h2></div><button class="btn light" data-page="topup">Top Up</button></div><div class="field"><label>Network</label><div class="network-grid"><button class="network network-card active" data-datanet="MTN"><span class="brand-mark brand-mtn">MTN</span><span class="network-name">MTN<span class="network-sub">Mobile data</span></span></button><button class="network network-card" data-datanet="AirtelTigo"><span class="brand-mark brand-at">AT</span><span class="network-name">AirtelTigo<span class="network-sub">Mobile data</span></span></button><button class="network network-card" data-datanet="Telecel"><span class="brand-mark brand-telecel">T</span><span class="network-name">Telecel<span class="network-sub">Mobile data</span></span></button></div></div><div class="field"><label>Select Data Package</label><select id="dataPackage"><option value="">Loading approved packages…</option></select><div id="dataCatalogMsg" class="muted" style="margin-top:7px" aria-live="polite">Choose an active package and enter the recipient number. Data orders are securely processed by our delivery partner; the retail price is deducted from your NetVanta wallet.</div></div><div class="field"><label>Recipient Number: 10 digits</label><input id="dataPhone" inputmode="numeric" maxlength="10" placeholder="e.g. 0550200000"></div><div class="muted">Wallet Balance: <b id="dataWalletInline">0.00</b></div><button id="dataPay" class="btn primary" style="margin-top:15px">Buy Data Bundle</button><div id="dataPurchaseNotice" class="notice">Delivery timing depends on the selected bundle. MTN UP2U ordering is paused until 1 December 2026 because of the supplier distribution limit. Telecel and AT orders remain available.</div></section>
 <section id="standardBundlesPanel" class="panel hidden">
@@ -3523,6 +3531,9 @@ $('utilityBillerSelect')?.addEventListener('change',()=>{
  $('utilityPhoneField').classList.toggle('hidden',!phoneRequired);
  $('utilityPhone').required=phoneRequired;
  $('utilityAccount').disabled=!item;
+ const amountInput=$('utilityPaymentAmount');
+ amountInput.min=item?.min_amount!=null?String(item.min_amount):'0.01';
+ amountInput.max=item?.max_amount!=null?String(item.max_amount):'';
  $('utilityPhone').value='';
  $('utilityLookupResult').classList.add('hidden');
  $('utilityLookupBtn').disabled=!item;
@@ -3532,14 +3543,17 @@ function resetCommissionUtilityVerification(){
  commissionUtilityVerified=null;
  $('utilityPaymentAmount').disabled=true;$('utilityPaymentAmount').value='';
  $('utilityPayBtn').disabled=true;
- $('utilityPaymentStatus').textContent='Verify the account first. The payment amount is charged at face value.';
+ $('utilityReviewPanel').classList.add('hidden');
+ $('utilityPaymentStatus').textContent='Verify the account first. Review all details before confirming a payment.';
 }
 function updateCommissionUtilityPayState(){
  const v=commissionUtilityVerified,amount=Number($('utilityPaymentAmount').value);
  const same=!!v&&v.biller===$('utilityBillerSelect').value&&v.account===$('utilityAccount').value.trim()&&v.phone===$('utilityPhone').value.trim();
- const ready=same&&(v.biller!=='ecg'||!!v.meter_number)&&Number.isFinite(amount)&&amount>0;
+ const min=Number($('utilityPaymentAmount').min||0.01),max=Number($('utilityPaymentAmount').max||Infinity);
+ const ready=same&&(v.biller!=='ecg'||!!v.meter_number)&&Number.isFinite(amount)&&amount>=min&&amount<=max&&amount>0;
  $('utilityPaymentAmount').disabled=!same;
  $('utilityPayBtn').disabled=!ready;
+ if(!ready)$('utilityReviewPanel').classList.add('hidden');
 }
 $('utilityBillerSelect')?.addEventListener('change',resetCommissionUtilityVerification);
 $('utilityAccount')?.addEventListener('input',resetCommissionUtilityVerification);
@@ -3578,27 +3592,68 @@ $('utilityLookupBtn')?.addEventListener('click',async()=>{
  }catch(error){commissionUtilityVerified=null;result.textContent='Could not verify this account: '+(error?.message||'Please check the details and retry.');}
  finally{btn.disabled=false;btn.textContent='Verify account';}
 });
-$('utilityPayBtn')?.addEventListener('click',async()=>{
- const v=commissionUtilityVerified,amount=Number($('utilityPaymentAmount').value),button=$('utilityPayBtn');
+$('utilityPayBtn')?.addEventListener('click',()=>{
+ const v=commissionUtilityVerified,amount=Number($('utilityPaymentAmount').value);
+ if(!v||!Number.isFinite(amount)||amount<=0){alert('Verify the account and enter a valid amount first.');return}
+ if(v.biller==='ecg'&&!v.meter_number){alert('Select the exact ECG meter before reviewing payment.');return}
+ const storageKey='netvanta-commission-utility:'+user.id+':'+v.biller+':'+(v.meter_number||v.account)+':'+amount;
+ try{if(sessionStorage.getItem(storageKey+':accepted')==='1'){$('utilityPaymentStatus').textContent='This payment was already submitted. Check My Orders for its latest supplier status; do not pay again.';return}}catch{}
+ const meter=(v.biller==='ecg'?(v.lookup?.meters||[]).find(m=>String(m.meterNumber||'')===String(v.meter_number)):null);
+ const name=meter?.name||v.lookup?.account_name||v.lookup?.name||'Verified account';
+ const walletBefore=Number(wallet||0),walletAfter=walletBefore-amount;
+ if(!Number.isFinite(walletBefore)||walletAfter<0){$('utilityPaymentStatus').textContent='Your NetVanta wallet does not have enough funds. No payment was submitted. Please top up and try again.';return}
+ $('utilityReviewDetails').textContent='';
+ const details=[
+  'Biller: '+(utilityBillerRows.find(x=>String(x.key||x.code||'').toLowerCase()===v.biller)?.label||v.biller.toUpperCase()),
+  'Paying for: '+name,
+  (v.biller==='ecg'?'Meter number: ':'Account number: ')+(v.meter_number||v.account),
+  v.phone?'Phone: '+v.phone:'',
+  'Amount: GHS '+money(amount),
+  'Wallet after payment: GHS '+money(walletAfter)
+ ].filter(Boolean);
+ $('utilityReviewDetails').textContent=details.join('\n');
+ $('utilityReviewDetails').style.whiteSpace='pre-line';
+ $('utilityConfirmPayBtn').textContent='Pay GHS '+money(amount);
+ $('utilityReviewPanel').classList.remove('hidden');
+ $('utilityPaymentStatus').textContent='Check the biller, account and amount carefully before confirming.';
+});
+$('utilityChangeAmountBtn')?.addEventListener('click',()=>{
+ $('utilityReviewPanel').classList.add('hidden');
+ $('utilityPaymentAmount').focus();
+});
+$('utilityConfirmPayBtn')?.addEventListener('click',async()=>{
+ const v=commissionUtilityVerified,amount=Number($('utilityPaymentAmount').value),button=$('utilityConfirmPayBtn');
  if(!v||!Number.isFinite(amount)||amount<=0){alert('Verify the account and enter a valid amount first.');return}
  if(v.biller==='ecg'&&!v.meter_number){alert('Select the exact ECG meter before paying.');return}
- if(!confirm('Confirm GHS '+money(amount)+' payment to '+v.biller.toUpperCase()+' account '+(v.meter_number||v.account)+'? This is a face-value payment.'))return;
+ if(amount>Number(wallet||0)){$('utilityPaymentStatus').textContent='Your NetVanta wallet does not have enough funds. No payment was submitted.';return}
  const storageKey='netvanta-commission-utility:'+user.id+':'+v.biller+':'+(v.meter_number||v.account)+':'+amount;
- let reference='';try{reference=sessionStorage.getItem(storageKey)||''}catch{}
+ let reference='';try{if(sessionStorage.getItem(storageKey+':accepted')==='1'){$('utilityPaymentStatus').textContent='This payment was already submitted. Check My Orders before trying again.';return}reference=sessionStorage.getItem(storageKey)||''}catch{}
  if(!reference){reference=crypto.randomUUID();try{sessionStorage.setItem(storageKey,reference)}catch{}}
- button.disabled=true;button.textContent='Submitting…';$('utilityPaymentStatus').textContent='Submitting your bill payment securely. Do not submit it again.';
+ button.disabled=true;$('utilityPayBtn').disabled=true;button.textContent='Submitting…';
+ $('utilityPaymentStatus').textContent='Submitting your bill payment securely. Do not submit it again.';
  try{
   const {data:result,error}=await supabase.functions.invoke('kingflexy-commission-purchase',{body:{service_family:'utility',biller:v.biller,account:v.account,meter_number:v.meter_number,phone:v.phone,amount,reference}});
   let functionErrorMessage='';
   if(error?.context&&typeof error.context.json==='function'){
    try{const payload=await error.context.json();functionErrorMessage=payload?.error||payload?.message||payload?.msg||''}catch{}
   }
-  if(error||!result?.success){$('utilityPaymentStatus').textContent=result?.error||functionErrorMessage||error?.message||'Payment could not be confirmed. Check My Orders before retrying.';if(result?.order_id)$('utilityPaymentStatus').textContent+=' Order: '+result.order_id;return}
-  try{sessionStorage.removeItem(storageKey)}catch{}
-  $('utilityPaymentStatus').textContent='Payment submitted. Status: '+result.status+'. Supplier reference: '+result.provider_reference+'. Track it in My Orders.';
+  if(error||!result?.success){
+   $('utilityPaymentStatus').textContent=result?.error||functionErrorMessage||error?.message||'Payment could not be confirmed. Check My Orders before retrying.';
+   if(result?.order_id){$('utilityPaymentStatus').textContent+=' Order: '+result.order_id+' Do not submit another payment; check My Orders.';$('utilityPayBtn').disabled=true}
+   else updateCommissionUtilityPayState();
+   return;
+  }
+  try{sessionStorage.setItem(storageKey+':accepted','1')}catch{}
+  $('utilityReviewPanel').classList.add('hidden');
+  $('utilityPayBtn').disabled=true;
+  $('utilityPaymentStatus').textContent='Payment received. Status: '+String(result.status||'processing')+'. Supplier reference: '+String(result.provider_reference||'pending confirmation')+'. Track it in My Orders. The ECG token will appear when KiNG FLEXY confirms delivery.';
+  if(result.delivery_token)$('utilityPaymentStatus').textContent+=' ECG token: '+result.delivery_token;
+  if(result.supplier_transaction_id)$('utilityPaymentStatus').textContent+=' ECG transaction ID: '+result.supplier_transaction_id;
   await loadWallet();await loadOrders();
- }catch(e){$('utilityPaymentStatus').textContent='Connection interrupted. Check My Orders before trying again; the same checkout reference has been retained.'}
- finally{button.disabled=false;button.textContent='Pay utility bill'}
+ }catch(e){
+  $('utilityPaymentStatus').textContent='Connection interrupted. Check My Orders before trying again; the same checkout reference has been retained. Do not create a new payment until the order is checked.';
+  $('utilityPayBtn').disabled=true;
+ }finally{button.disabled=false;button.textContent='Confirm payment'}
 });
 $('refreshUtilityBillers')?.addEventListener('click',()=>loadUtilityBillerCatalog(true));
 async function loadWallet(){if(!user)return false;const r=await supabase.from('wallets').select('balance').eq('user_id',user.id).maybeSingle();const ids=['walletBalance','topupBalance','airtimeBalance','billsBalance','dataBalance','transactionsBalance'];if(r.error){console.error('Wallet balance could not be loaded:',r.error);wallet=null;ids.forEach(id=>$(id).textContent='Unavailable');$('dataWalletInline').textContent='Unavailable';$('topupMsg').textContent='We could not load your wallet balance. Please refresh and try again. No payment or purchase has been made.';return false}wallet=Number(r.data?.balance||0);ids.forEach(id=>$(id).textContent=money(wallet));$('dataWalletInline').textContent=wallet.toFixed(2);return true}
@@ -3626,19 +3681,24 @@ function trackNewCompletedPurchases(rows){
 }
 async function loadCommissionServiceOrders(){
  const target=$('commissionOrdersRows');if(!target||!user)return;
- const {data,error}=await supabase.from('commission_service_orders').select('id,service_family,network,biller_name,product_label,recipient_phone,account_number,amount,status,created_at,supplier_refund_confirmed_at,customer_refunded_at').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await supabase.from('commission_service_orders').select('id,service_family,network,biller_name,product_label,recipient_phone,account_number,meter_number,amount,status,response_metadata,provider_reference,created_at,supplier_refund_confirmed_at,customer_refunded_at').order('created_at',{ascending:false}).limit(100);
  if(error){console.error('Commission Service orders could not be loaded:',error);target.innerHTML='<tr><td colspan="6" class="empty">Additional supplier orders could not be loaded.</td></tr>';return false}
  if(!data?.length){target.innerHTML='<tr><td colspan="6" class="empty">No additional supplier orders yet.</td></tr>';return true}
  const labels={standard_bundle:'Standard Bundle',airtime:'Airtime',utility:'Utility Bill'};
  target.innerHTML=data.map(o=>{
-  const details=o.recipient_phone||o.account_number||'—';
+  const details=o.recipient_phone||o.meter_number||o.account_number||'—';
+  const meta=o.response_metadata&&typeof o.response_metadata==='object'?o.response_metadata:{};
+  const check=meta.last_status_check&&typeof meta.last_status_check==='object'?meta.last_status_check:{};
+  const token=String(check.delivery_token||meta.supplier_delivery?.token||'').trim();
+  const supplierTxn=String(check.supplier_transaction_id||meta.supplier_delivery?.transaction_id||'').trim();
   const status=String(o.status||'pending');
   const refundConfirmed=!!o.supplier_refund_confirmed_at;
   const customerRefunded=!!o.customer_refunded_at;
   const canCheck=!!o.id&&status!=='completed'&&!(status==='refunded'&&customerRefunded);
   const refundNote=refundConfirmed?(customerRefunded?'Customer wallet refund completed':'Supplier refund confirmed; wallet refund will be retried when checked'):'';
   const actionLabel=refundConfirmed&&!customerRefunded?'Retry wallet refund':'Check status';
-  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+(canCheck?'<button class="btn soft" type="button" data-check-commission-order="'+esc(o.id)+'">'+actionLabel+'</button>':'—')+'</td></tr>';
+  const delivery=token?'<div class="muted" style="font-size:11px;margin-top:6px">ECG token: <b>'+esc(token)+'</b>'+(supplierTxn?'<br>ECG transaction ID: '+esc(supplierTxn):'')+'</div>':'';
+  return '<tr><td>'+esc(labels[o.service_family]||o.service_family)+'</td><td>'+esc(o.network||o.biller_name||'—')+'</td><td>'+esc(o.product_label||details)+(delivery)+'</td><td>'+money(o.amount)+'</td><td>'+esc(status)+(refundNote?'<div class="muted" style="font-size:11px">'+esc(refundNote)+'</div>':'')+'</td><td>'+(canCheck?'<button class="btn soft" type="button" data-check-commission-order="'+esc(o.id)+'">'+actionLabel+'</button>':'—')+'</td></tr>';
  }).join('');
  return true;
 }
