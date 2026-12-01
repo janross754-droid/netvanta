@@ -3856,8 +3856,8 @@ async function loadProfitDashboard(){
   supabase.from('business_cash_ledger').select('occurred_at,account_code,direction,amount,description,source_reference,entry_category,verification_status').order('occurred_at',{ascending:false}).limit(100),
   supabase.from('business_expense_summary').select('*').order('total_expense',{ascending:false})
  ]);
- if(w.error||wr.error||l.error||fin.error||cash.error||expenses.error){
-  const err=w.error||wr.error||l.error||fin.error||cash.error||expenses.error;
+ if(w.error||wr.error||l.error){
+  const err=w.error||wr.error||l.error;
   $('profitWithdrawalMsg').textContent='Profit records could not be loaded: '+err.message;
   $('profitWithdrawalRows').innerHTML='<tr><td colspan="7" class="empty">Could not load withdrawal history.</td></tr>';
   $('profitLedgerRows').innerHTML='<tr><td colspan="4" class="empty">Could not load profit ledger.</td></tr>';
