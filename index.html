@@ -3289,10 +3289,18 @@ async function loadCommissionStandardCatalog(){
   const core=x=>JSON.stringify({value:x.value??null,pack_id:x.pack_id??null,price:x.price??null,family_label:x.family_label??null,family:x.family??null,plan:x.plan??null,category:x.category??null,size:x.size??null,amount:x.amount??null,validity:x.validity??null});
   const renderCard=item=>{
    const matches=bundles.filter(b=>recordKey(b)===JSON.stringify([item.value,item.pack]));
-   const distinct=new Set(matches.map(core));
+   const price=prices.find(p=>p.service_family==='standard_bundle'&&p.network==='MTN'&&String(p.supplier_product_value??'')===item.value&&String(p.supplier_pack_id??'')===item.pack);
+   // Flexi products can legitimately reuse one supplier value at several
+   // amounts. Match the configured wholesale amount before treating repeated
+   // identifiers as a conflict; otherwise valid tiers appear unavailable.
+   const eligibleMatches=matches.filter(b=>{
+    const amount=b.amount??b.price;
+    if(item.pack&&amount===undefined)return true;
+    return amount!==undefined&&price&&money(Number(amount))===money(Number(price.supplier_cost));
+   });
+   const distinct=new Set(eligibleMatches.map(core));
    const conflict=item.unsafe||distinct.size>1;
-   const supplier=matches.length===1&&!conflict?matches[0]:(matches.length>1&&!conflict?matches[0]:null);
-   const price=!conflict?prices.find(p=>p.service_family==='standard_bundle'&&p.network==='MTN'&&String(p.supplier_product_value??'')===item.value&&String(p.supplier_pack_id??'')===item.pack):null;
+   const supplier=eligibleMatches.length&&!conflict?eligibleMatches[0]:null;
    const buy=price&&supplier?'<div style="font-weight:800;margin-top:9px">GHS '+money(price.retail_price)+'</div><label class="muted" style="display:block;margin-top:10px">Recipient phone<input type="tel" inputmode="tel" maxlength="20" data-cs-phone placeholder="0550200000" style="width:100%;margin-top:5px"></label><button class="btn primary" type="button" data-buy-commission-bundle data-value="'+esc(item.value)+'" data-pack="'+esc(item.pack)+'" style="width:100%;margin-top:9px">Buy bundle</button>':conflict?'<div class="muted" style="margin-top:9px">Temporarily unavailable — supplier details need correction.</div>':'<div class="muted" style="margin-top:9px">Coming soon — price not yet approved.</div>';
    return '<article class="stat" style="padding:15px"><small>'+esc(item.group)+'</small><b style="font-size:19px">'+esc(item.label)+'</b>'+buy+'</article>';
   };
