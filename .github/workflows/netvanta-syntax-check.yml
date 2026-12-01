@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Extract and parse inline module
+      - name: Extract and locate module syntax error
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
@@ -45,16 +45,29 @@ jobs:
           const fs = require('fs');
           const acorn = require('acorn');
           const source = fs.readFileSync('/tmp/netvanta-main.mjs', 'utf8');
+          const tokenizer = acorn.tokenizer(source, { ecmaVersion: 'latest', sourceType: 'module', locations: true });
+          const stack = [];
+          const closes = { ')': '(', '}': '{', ']': '[' };
+          try {
+            while (true) {
+              const t = tokenizer.getToken();
+              const label = t.type.label;
+              if (label === 'eof') break;
+              if (['(', '{', '['].includes(label)) stack.push({ label, loc: t.loc.start });
+              else if (Object.hasOwn(closes, label)) {
+                if (stack.at(-1)?.label === closes[label]) stack.pop();
+                else console.error('Unexpected closing token', label, t.loc.start, 'open stack tail:', stack.slice(-8));
+              }
+            }
+            console.error('Unclosed delimiters at EOF:', stack.slice(-20));
+          } catch (error) {
+            console.error('Tokenizer error:', error.message, error.loc);
+          }
           try {
             acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'module', locations: true });
             console.log('Main module syntax is valid.');
           } catch (error) {
             console.error('Module parse error:', error.message, error.loc);
-            const lines = source.split('\\n');
-            const line = error.loc?.line || lines.length;
-            for (let n = Math.max(1, line - 5); n <= Math.min(lines.length, line + 3); n++) {
-              console.error(String(n).padStart(5) + ': ' + lines[n - 1]);
-            }
             process.exit(1);
           }
           JS
