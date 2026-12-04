@@ -2897,6 +2897,14 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
 </div>
 <div class="panel" id="profitManagementPanel">
 <div class="head"><div><h2 style="font-size:18px">Business Profit & MTN MoMo Withdrawals</h2><div class="muted">Your business profit is kept separate from customer wallet funds.</div></div><button id="refreshProfit" class="btn soft">Refresh profit</button></div>
+<div class="panel" style="margin:12px 0;border:1px solid #b9e7d5;background:#f2fbf7">
+ <div class="head"><div><h3 style="margin:0;font-size:16px">XtoPay Merchant Balance (Live)</h3><div class="muted">Read directly from your existing XtoPay merchant account. No funds are moved.</div></div><span class="pill" style="color:#087f5b">Read only</span></div>
+ <div class="grid">
+  <div class="stat"><small>XtoPay available balance</small><b id="xtopayLiveAvailable">Checking…</b></div>
+  <div class="stat"><small>XtoPay pending balance</small><b id="xtopayLivePending">Checking…</b></div>
+ </div>
+ <div id="xtopayLiveBalanceStatus" class="muted" role="status" aria-live="polite" style="margin-top:10px">Connecting securely to XtoPay…</div>
+</div>
 <h3 style="font-size:16px;margin:16px 0 8px">Business Cash & Expense Position</h3>
 <div class="grid">
  <div class="stat"><small>Verified business cash</small><b id="cashVerified">GHS 0.00</b></div>
@@ -3940,7 +3948,24 @@ async function saveCatalog(){const name=$('catalogName').value.trim(),cost=Numbe
 
 function renderAdminCustomers(){const q=($('customerSearch').value||'').trim().toLowerCase();const rows=adminCustomers.filter(c=>[c.first_name,c.last_name,c.full_name,c.email,c.phone].some(v=>String(v||'').toLowerCase().includes(q)));$('adminCustomerList').innerHTML=rows.length?rows.map(c=>{const name=[c.first_name,c.last_name].filter(Boolean).join(' ')||c.full_name||'Customer';const initials=name.split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'C';return '<button type="button" class="admin-customer-card" data-admin-customer="'+esc(c.id)+'" aria-label="View '+esc(name)+'"><span class="admin-customer-avatar">'+esc(initials)+'</span><span class="admin-customer-main"><b class="admin-customer-name">'+esc(name)+'</b><span class="admin-customer-email">'+esc(c.email||'No email')+'</span><span class="admin-customer-meta"><span>☎ '+esc(c.phone||'No phone')+'</span><span>▣ Wallet: '+money(adminWalletMap[c.id]||0)+'</span></span></span><span class="admin-customer-chevron" aria-hidden="true">›</span></button>'}).join(''):'<div class="empty">No matching customers found.</div>';document.querySelectorAll('[data-admin-customer]').forEach(b=>b.onclick=()=>selectAdminCustomer(b.dataset.adminCustomer))}
 async function selectAdminCustomer(id){const c=adminCustomers.find(x=>x.id===id);if(!c)return;document.querySelectorAll('[data-admin-customer]').forEach(b=>b.classList.toggle('is-selected',b.dataset.adminCustomer===id));const name=[c.first_name,c.last_name].filter(Boolean).join(' ')||c.full_name||'Customer';const customerOrders=adminOrders.filter(o=>o.user_id===id);const r=await supabase.from('transactions').select('type,amount,status,reference,description,created_at').eq('user_id',id).order('created_at',{ascending:false}).limit(50);if(r.error){$('adminCustomerDetails').innerHTML='<div class="notice">Could not load transactions: '+esc(r.error.message)+'</div>';return}const tx=r.data||[];const orderRows=customerOrders.length?customerOrders.map(o=>'<tr><td>'+esc(o.product_type||'data')+'</td><td>'+esc(o.network||'—')+'</td><td>'+esc(o.bundle_name||o.bundle_gb||'—')+'</td><td>'+money(o.amount)+'</td><td>'+esc(o.status)+'</td><td>'+date(o.created_at)+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No orders recorded.</td></tr>';const txRows=tx.length?tx.map(t=>'<tr><td>'+date(t.created_at)+'</td><td>'+esc(String(t.type||'').replace(/_/g,' '))+'</td><td>'+money(t.amount)+'</td><td>'+esc(t.status)+'</td><td>'+esc(t.reference||'—')+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No transactions recorded.</td></tr>';$('adminCustomerDetails').classList.remove('customer-detail-empty');$('adminCustomerDetails').innerHTML='<h3 style="margin:0 0 8px">'+esc(name)+'</h3><div class="muted">'+esc(c.email||'No email')+'</div><div class="muted">'+esc(c.phone||'No phone')+' · '+esc(c.country||'Country not set')+'</div><div class="muted">Customer since: '+date(c.created_at)+'</div><div class="grid" style="margin-top:12px"><div class="stat"><small>Wallet balance</small><b>'+money(adminWalletMap[id]||0)+'</b></div><div class="stat"><small>Total orders</small><b>'+customerOrders.length+'</b></div><div class="stat"><small>Completed spend</small><b>'+money(customerOrders.filter(o=>o.status==='completed').reduce((s,o)=>s+Number(o.amount||0),0))+'</b></div><div class="stat"><small>Transactions shown</small><b>'+tx.length+'</b></div></div><h4 style="margin:18px 0 8px">Order history</h4><div class="tablewrap"><table><thead><tr><th>Type</th><th>Network</th><th>Bundle</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>'+orderRows+'</tbody></table></div><h4 style="margin:18px 0 8px">Recent transactions</h4><div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Reference</th></tr></thead><tbody>'+txRows+'</tbody></table></div>';if(window.matchMedia('(max-width: 680px)').matches)$('adminCustomerDetails').scrollIntoView({behavior:'smooth',block:'start'})}
+async function refreshXtopayLiveBalance(){
+ const available=$('xtopayLiveAvailable'),pending=$('xtopayLivePending'),status=$('xtopayLiveBalanceStatus');
+ if(!available||!pending||!status)return;
+ status.textContent='Checking XtoPay live balance…';
+ try{
+  const {data,error}=await supabase.functions.invoke('xtopay-balance',{method:'GET'});
+  if(error||!data?.success||data?.mode!=='live')throw new Error(data?.error||error?.message||'XtoPay live balance could not be verified.');
+  available.textContent=money(data.available);
+  pending.textContent=money(data.pending);
+  status.textContent='Verified from XtoPay live API at '+date(data.checked_at)+'. This is the merchant balance, not an additional profit deposit.';
+ }catch(error){
+  available.textContent='Unavailable';
+  pending.textContent='Unavailable';
+  status.textContent='Could not verify live XtoPay balance: '+String(error?.message||error);
+ }
+}
 async function loadProfitDashboard(){
+ refreshXtopayLiveBalance();
  const [w,wr,l,fin,cash,expenses]=await Promise.all([
   supabase.from('business_profit_wallet').select('available_balance,total_earned,total_withdrawn').eq('id',true).maybeSingle(),
   supabase.from('profit_withdrawals').select('*').order('created_at',{ascending:false}).limit(100),
