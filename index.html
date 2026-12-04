@@ -4302,7 +4302,7 @@ async function startWalletTopup(){
  const amount=Number($('topupAmount').value),phone=$('topupPhone').value.trim(),button=$('xtopayTopup');
  if(!Number.isFinite(amount)||amount<1||amount>5000||Math.round(amount*100)!==amount*100){$('topupMsg').textContent='Enter an amount between GHS 1.00 and GHS 5,000.00.';return}
  if(!phone){$('topupMsg').textContent='Enter the Mobile Money number for this checkout.';return}
- button.disabled=true;button.textContent='Opening secure checkout…';xtopayReference=null;
+ button.disabled=true;button.textContent='Opening secure checkout…';xtopayReference=null;$('topupReferenceCard').classList.add('hidden');$('topupReferenceValue').textContent='—';$('topupReferenceState').textContent='Waiting for XtoPay payment confirmation…';
  const checkoutWindow=window.open('about:blank','_blank');
  try{
   const {data,error}=await supabase.functions.invoke('xtopay-charge',{body:{amount,phone}});
