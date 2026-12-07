@@ -3020,8 +3020,8 @@ main{max-width:1180px;padding:25px 20px 55px}
  <div class="stat"><small>Safe withdrawable estimate</small><b id="safeWithdrawable">GHS 0.00</b></div>
 </div>
 <div class="notice">Only cash movements entered as verified settlements count as business cash. Supplier wallet float is shown separately. Successful checkout/top-up records and pending payments are not treated as settled payout cash. The net project result subtracts recorded setup, testing and other non-order expenses from gross order profit; unrecorded fees may reduce it further.</div>
-<h3 style="font-size:16px;margin:18px 0 8px">Record a verified cash movement or expense</h3>
-<div class="notice">Use this only after checking the provider receipt or account statement. Do not enter a customer top-up as a settlement until the payout actually reaches your business account. References must be unique.</div>
+<h3 style="font-size:16px;margin:18px 0 8px">Record business cash movement or expense</h3>
+<div class="notice">Use this only after checking the actual receipt or account statement. Business MTN MoMo money-in entries have a separate verification step and must be real funds received from outside XtoPay customer collections. Never record customer deposits, customer top-ups or customer wallet funds as business profit cash. References must be unique.</div>
 <div class="grid">
  <div class="field"><label for="cashEntryAccount">Account</label><select id="cashEntryAccount"><option value="xtopay_settlement">Xtopay settled balance</option><option value="business_momo">Business MTN MoMo</option><option value="business_bank">Business bank</option><option value="kingflexy_supplier_wallet">KiNG FLEXY supplier wallet</option></select></div>
  <div class="field"><label for="cashEntryDirection">Movement</label><select id="cashEntryDirection"><option value="credit">Money in / credit</option><option value="debit">Money out / debit</option></select></div>
@@ -4124,16 +4124,23 @@ async function recordBusinessCashEntry(){
  const description=$('cashEntryDescription').value.trim(),evidence=$('cashEntryEvidence').value.trim();
  const occurred=$('cashEntryDate').value?new Date($('cashEntryDate').value).toISOString():new Date().toISOString();
  if(!Number.isFinite(amount)||amount<=0||!reference||!description||!evidence){$('businessCashEntryMsg').textContent='Enter a valid amount, reference, description and evidence note.';return}
- const button=$('saveBusinessCashEntry');button.disabled=true;$('businessCashEntryMsg').textContent='Saving verified entry…';
- const {data,error}=await supabase.rpc('admin_record_business_cash_entry',{
+ const isSeparateMomoFunding=account==='business_momo'&&direction==='credit';
+ if(isSeparateMomoFunding&&!confirm('IMPORTANT: Confirm only if this money has ALREADY arrived in NetVanta business MTN MoMo from a separate source that is NOT XtoPay customer deposits, customer top-ups, or customer wallet funds. You must have checked the actual MoMo transaction receipt/statement. No money will be moved by this action. Continue?'))return;
+ const button=$('saveBusinessCashEntry');button.disabled=true;$('businessCashEntryMsg').textContent=isSeparateMomoFunding?'Checking separate MoMo funding record…':'Saving verified entry…';
+ const rpcName=isSeparateMomoFunding?'admin_record_separate_business_momo_funding':'admin_record_business_cash_entry';
+ const rpcArgs=isSeparateMomoFunding?{
+  p_amount:amount,p_description:description,p_source_reference:reference,p_occurred_at:occurred,
+  p_evidence_note:evidence,p_confirmed_separate_funds:true
+ }:{
   p_account_code:account,p_direction:direction,p_amount:amount,p_entry_category:category,
   p_description:description,p_source_reference:reference,p_occurred_at:occurred,p_evidence_note:evidence
- });
+ };
+ const {data,error}=await supabase.rpc(rpcName,rpcArgs);
  button.disabled=false;
  if(error){$('businessCashEntryMsg').textContent='Entry not saved: '+error.message;return}
  if(!data?.success){$('businessCashEntryMsg').textContent=data?.message||'Entry was not saved.';return}
  $('cashEntryAmount').value='';$('cashEntryReference').value='';$('cashEntryDescription').value='';$('cashEntryEvidence').value='';
- $('businessCashEntryMsg').textContent='Verified entry recorded.';
+ $('businessCashEntryMsg').textContent=isSeparateMomoFunding?'Separate business MoMo funding recorded with its transaction reference.':'Verified entry recorded.';
  await loadProfitDashboard();
 }
 async function requestProfitWithdrawal(){
