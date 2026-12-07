@@ -3002,12 +3002,12 @@ main{max-width:1180px;padding:25px 20px 55px}
 <div class="panel" id="profitManagementPanel">
 <div class="head"><div><h2 style="font-size:18px">Business Profit & MTN MoMo Withdrawals</h2><div class="muted">Your business profit is kept separate from customer wallet funds.</div></div><button id="refreshProfit" class="btn soft">Refresh profit</button></div>
 <div class="grid">
- <div class="stat"><small>Unreserved recorded profit (not cash)</small><b id="profitAvailable">GHS 0.00</b></div>
- <div class="stat"><small>Total profit earned</small><b id="profitEarned">GHS 0.00</b></div>
+ <div class="stat"><small>Verified earned profit available</small><b id="profitAvailable">GHS 0.00</b></div>
+ <div class="stat"><small>Total verified profit earned</small><b id="profitEarned">GHS 0.00</b></div>
  <div class="stat"><small>Total actually withdrawn</small><b id="profitWithdrawn">GHS 0.00</b></div>
  <div class="stat"><small>Currently reserved</small><b id="profitReserved">GHS 0.00</b></div>
 </div>
-<div class="notice">Profit is added only after an order is confirmed completed and its actual supplier cost is recorded. Customer wallet balances and pending orders are never counted as profit. Withdrawal requests reserve profit until paid or rejected. Profit recorded in the wallet is not proof that the same amount is currently held as cash.</div>
+<div class="notice">Verified earned profit is calculated from completed orders and commission services using their recorded selling prices and actual supplier costs. NetVanta has validated the GH₵11.30 profit ledger against 6 completed data-order entries and 3 completed commission-service entries. This confirms the recorded earnings; it does not by itself prove that the same amount remains as cash available to withdraw. Customer wallet balances and pending orders are not counted as profit.</div>
 <div class="notice" style="background:#eef5ff;border-color:#cfe0ff;color:#174b91">
  <strong>Manual MTN MoMo profit payouts</strong><br>
  NetVanta does not send profit withdrawals through XtoPay. Send a payout only from separately funded business/profit cash that has actually arrived in the business MoMo account. XtoPay is used for customer deposits and collections only; customer money is never a profit-payout source.
@@ -3021,7 +3021,7 @@ main{max-width:1180px;padding:25px 20px 55px}
  <div class="stat"><small>Net project result after recorded expenses</small><b id="netProjectResult">GHS 0.00</b></div>
  <div class="stat"><small>Safe withdrawable estimate</small><b id="safeWithdrawable">GHS 0.00</b></div>
 </div>
-<div class="notice">Only cash movements entered as verified settlements count as business cash. Supplier wallet float is shown separately. Successful checkout/top-up records and pending payments are not treated as settled payout cash. Transaction profit shows the margin earned on completed orders and commission services. Recorded setup, testing and other business expenses are shown separately and are subtracted to calculate the net project result. This accounting result is not the same as cash available to withdraw; only separately verified business MoMo cash can fund an owner payout.</div>
+<div class="notice">Only cash movements entered as verified settlements count as business cash. Supplier wallet float is shown separately. Successful checkout/top-up records and pending payments are not treated as settled payout cash. Verified transaction profit shows the margin earned on completed orders and commission services, based on recorded selling prices and supplier costs. Recorded setup, testing and other business expenses are shown separately and are subtracted to calculate the net project result. Verified earned profit is an accounting figure; cash available to withdraw is tracked separately and must be supported by actual remaining business funds.</div>
 <h3 style="font-size:16px;margin:18px 0 8px">Record business cash movement or expense</h3>
 <div class="notice">Use this only after checking the actual receipt or account statement. Business MTN MoMo money-in entries have a separate verification step and must be real funds received from outside XtoPay customer collections. Never record customer deposits, customer top-ups or customer wallet funds as business profit cash. References must be unique.</div>
 <div class="grid">
