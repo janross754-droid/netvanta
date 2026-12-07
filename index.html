@@ -3001,6 +3001,17 @@ main{max-width:1180px;padding:25px 20px 55px}
 </div>
 <div class="panel" id="profitManagementPanel">
 <div class="head"><div><h2 style="font-size:18px">Business Profit & MTN MoMo Withdrawals</h2><div class="muted">Your business profit is kept separate from customer wallet funds.</div></div><button id="refreshProfit" class="btn soft">Refresh profit</button></div>
+<div class="grid">
+ <div class="stat"><small>Profit wallet balance (internal accounting)</small><b id="profitAvailable">GHS 0.00</b></div>
+ <div class="stat"><small>Total profit earned</small><b id="profitEarned">GHS 0.00</b></div>
+ <div class="stat"><small>Total actually withdrawn</small><b id="profitWithdrawn">GHS 0.00</b></div>
+ <div class="stat"><small>Currently reserved</small><b id="profitReserved">GHS 0.00</b></div>
+</div>
+<div class="notice">Profit is added only after an order is confirmed completed and its actual supplier cost is recorded. Customer wallet balances and pending orders are never counted as profit. Withdrawal requests reserve profit until paid or rejected. Profit recorded in the wallet is not proof that the same amount is currently held as cash.</div>
+<div class="notice" style="background:#eef5ff;border-color:#cfe0ff;color:#174b91">
+ <strong>Manual MTN MoMo profit payouts</strong><br>
+ NetVanta does not send profit withdrawals through XtoPay. Send a payout only from separately funded business/profit cash that has actually arrived in the business MoMo account. XtoPay is used for customer deposits and collections only; customer money is never a profit-payout source.
+</div>
 <h3 style="font-size:16px;margin:16px 0 8px">Business Cash & Expense Position</h3>
 <div class="grid">
  <div class="stat"><small>Verified business cash</small><b id="cashVerified">GHS 0.00</b></div>
@@ -3027,17 +3038,6 @@ main{max-width:1180px;padding:25px 20px 55px}
 <div class="tablewrap"><table><thead><tr><th>Expense category</th><th>Total</th><th>Entries</th></tr></thead><tbody id="businessExpenseRows"><tr><td colspan="3" class="empty">Loading expenses…</td></tr></tbody></table></div>
 <h3 style="font-size:16px;margin:18px 0 8px">Business cash & supplier-wallet ledger</h3>
 <div class="tablewrap"><table><thead><tr><th>Date</th><th>Account</th><th>Movement</th><th>Amount</th><th>Description</th><th>Reference</th></tr></thead><tbody id="businessCashRows"><tr><td colspan="6" class="empty">Loading cash entries…</td></tr></tbody></table></div>
-<div class="grid">
- <div class="stat"><small>Available to withdraw (profit wallet)</small><b id="profitAvailable">GHS 0.00</b></div>
- <div class="stat"><small>Total settled profit earned</small><b id="profitEarned">GHS 0.00</b></div>
- <div class="stat"><small>Total actually withdrawn</small><b id="profitWithdrawn">GHS 0.00</b></div>
- <div class="stat"><small>Currently reserved</small><b id="profitReserved">GHS 0.00</b></div>
-</div>
-<div class="notice">Profit is added only after an order is confirmed completed and its actual supplier cost is recorded. Customer wallet balances and pending orders are never counted as profit. Withdrawal requests reserve available profit until paid or rejected.</div>
-<div class="notice" style="background:#eef5ff;border-color:#cfe0ff;color:#174b91">
- <strong>Manual MTN MoMo profit payouts</strong><br>
- NetVanta does not send profit withdrawals through XtoPay. Send a payout only from separately funded business/profit cash that has actually arrived in the business MoMo account. XtoPay is used for customer deposits and collections only; customer money is never a profit-payout source.
-</div>
 <h3 style="font-size:16px;margin-top:18px">Withdraw to MTN MoMo</h3>
 <div class="grid">
  <div class="field"><label>Amount to withdraw (GHS)</label><input id="profitWithdrawAmount" type="number" min="0.01" step="0.01" placeholder="e.g. 50.00"></div>
