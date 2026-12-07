@@ -4977,4 +4977,55 @@ input:focus,select:focus,textarea:focus{outline-color:#45a77f!important;border-c
 }
 </style>
 
+
+<style id="netvanta-wallet-admin-green-fix">
+/* Wallet balance: consistent NetVanta green, not the old blue */
+#customerPanel .wallet,
+#airtimePanel .wallet,
+#billsPanel .wallet,
+#dataPanel .wallet,
+#standardBundlesPanel .wallet{
+  background:linear-gradient(115deg,#075b43 0%,#087f5b 58%,#20a36f 100%)!important;
+  border:1px solid #087f5b!important;
+  color:#fff!important;
+  box-shadow:0 12px 28px rgba(8,127,91,.16)!important;
+}
+#customerPanel .wallet h2,#customerPanel .wallet small,
+#customerPanel .wallet p,
+#airtimePanel .wallet h2,#airtimePanel .wallet small,
+#billsPanel .wallet h2,#billsPanel .wallet small,
+#dataPanel .wallet h2,#dataPanel .wallet small,
+#standardBundlesPanel .wallet h2,#standardBundlesPanel .wallet small{color:#fff!important}
+#customerPanel #walletBalance{color:#fff!important}
+#customerPanel .wallet #topUpBtn,
+.wallet .btn.light{background:#fff!important;color:#087f5b!important;border:1px solid rgba(255,255,255,.7)!important}
+/* Admin workspace: match the new storefront's white, soft-grey and green identity */
+#adminPanel{background:#f5f8f6!important;color:#172b24}
+#adminPanel>.panel{background:#fff!important;border:1px solid #e2ebe5!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(25,60,42,.045)!important}
+#adminPanel>.panel:first-child{background:linear-gradient(145deg,#edf7f1 0%,#fff 78%)!important;border-color:#cfe6d8!important}
+#adminPanel .stat{background:#fff!important;border-color:#e2ebe5!important;border-radius:15px!important}
+#adminPanel .stat b,#adminPanel .admin-financial-items b{color:#087f5b}
+#adminPanel .admin-finance-icon,
+#adminPanel .admin-finance-icon.blue,
+#adminPanel .admin-finance-icon.green,
+#adminPanel .admin-finance-icon.orange{background:#eaf7ef!important;color:#087f5b!important}
+#adminPanel .admin-subhead{border-color:#e2ebe5!important}
+#adminPanel .admin-subhead h3{color:#172b24}
+#adminPanel .admin-text-action{color:#087f5b!important}
+#adminPanel .admin-delivery-shell,
+#adminPanel #adminDeliveryMonitor{background:linear-gradient(125deg,#edf7f1 0%,#e2f2e9 55%,#f8fcf9 100%)!important;border:1px solid #cfe6d8!important;color:#173d2d!important;box-shadow:0 10px 26px rgba(8,127,91,.08)!important}
+#adminPanel .admin-delivery-shell *,
+#adminPanel #adminDeliveryMonitor *{color:inherit}
+#adminPanel .notice{border-color:#d9ebe1}
+#adminPanel .btn.primary,#adminPanel .btn-primary{background:#087f5b!important;border-color:#087f5b!important;color:#fff!important}
+#adminPanel .tab.active,#adminPanel [aria-selected="true"]{background:#eaf7ef!important;color:#087f5b!important;border-color:#b9dfc8!important}
+#adminPanel .tablewrap{border-color:#e2ebe5!important}
+#adminPanel th{background:#f1f7f3!important;color:#476052!important}
+#adminPanel input:focus,#adminPanel select:focus,#adminPanel textarea:focus{border-color:#45a77f!important;box-shadow:0 0 0 3px rgba(8,127,91,.10)!important}
+@media(max-width:700px){
+ #adminPanel>.panel{border-radius:16px!important}
+ #adminPanel .admin-mobile-nav{border-color:#d9ebe1!important}
+}
+</style>
+
 </body></html>
