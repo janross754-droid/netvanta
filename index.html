@@ -3012,6 +3012,7 @@ main{max-width:1180px;padding:25px 20px 55px}
 <h3 style="font-size:16px;margin:16px 0 8px">Business Cash & Expense Position</h3>
 <div class="grid">
  <div class="stat"><small>Verified business cash</small><b id="cashVerified">GHS 0.00</b></div>
+ <div class="stat"><small>Separately funded business MoMo cash</small><b id="segregatedBusinessCash">GHS 0.00</b><span>Excludes XtoPay customer collections</span></div>
  <div class="stat"><small>Supplier wallet float (not withdrawable)</small><b id="supplierFloat">GHS 0.00</b></div>
  <div class="stat"><small>Customer wallet liability</small><b id="customerLiability">GHS 0.00</b></div>
  <div class="stat"><small>Net project result before unrecorded fees</small><b id="netProjectResult">GHS 0.00</b></div>
@@ -3045,8 +3046,8 @@ main{max-width:1180px;padding:25px 20px 55px}
 </div>
 <div class="notice">Profit is added only after an order is confirmed completed and its actual supplier cost is recorded. Customer wallet balances and pending orders are never counted as profit. Withdrawal requests reserve available profit until paid or rejected.</div>
 <div class="notice" style="background:#eef5ff;border-color:#cfe0ff;color:#174b91">
- <strong>Xtopay live withdrawal connection</strong><br>
- Approved MTN MoMo profit withdrawals can be submitted through Xtopay. Live sending remains OFF in Xtopay until the account owner enables it. Profit withdrawals are handled manually from a separately funded business/profit source. XtoPay customer collections are not used for these payouts.
+ <strong>Manual MTN MoMo profit payouts</strong><br>
+ NetVanta does not send profit withdrawals through XtoPay. Send a payout only from separately funded business/profit cash that has actually arrived in the business MoMo account. XtoPay is used for customer deposits and collections only; customer money is never a profit-payout source.
 </div>
 <h3 style="font-size:16px;margin-top:18px">Withdraw to MTN MoMo</h3>
 <div class="grid">
@@ -4091,6 +4092,7 @@ async function loadProfitDashboard(){
  $('businessCashRows').innerHTML=cashRows.length?cashRows.map(x=>'<tr><td>'+date(x.occurred_at)+'</td><td>'+esc(String(x.account_code||'').replace(/_/g,' '))+'</td><td>'+esc(String(x.entry_category||'').replace(/_/g,' '))+' · '+esc(x.direction)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.description||'—')+'</td><td>'+esc(x.source_reference||'—')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">No cash movements recorded.</td></tr>';
  $('businessExpenseRows').innerHTML=expenseRows.length?expenseRows.map(x=>'<tr><td>'+esc(String(x.entry_category||'').replace(/_/g,' '))+'</td><td>'+money(x.total_expense)+'</td><td>'+esc(x.entry_count)+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">No expenses recorded.</td></tr>';
  $('cashVerified').textContent=money(financial.verified_liquid_cash||0);
+ $('segregatedBusinessCash').textContent=money(financial.segregated_business_cash||0);
  $('supplierFloat').textContent=money(financial.supplier_wallet_float||0);
  $('customerLiability').textContent=money(financial.customer_wallet_liability||0);
  $('netProjectResult').textContent=money(financial.net_project_result_before_unrecorded_fees||0);
