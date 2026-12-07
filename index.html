@@ -3002,7 +3002,7 @@ main{max-width:1180px;padding:25px 20px 55px}
 <div class="panel" id="profitManagementPanel">
 <div class="head"><div><h2 style="font-size:18px">Business Profit & MTN MoMo Withdrawals</h2><div class="muted">Your business profit is kept separate from customer wallet funds.</div></div><button id="refreshProfit" class="btn soft">Refresh profit</button></div>
 <div class="grid">
- <div class="stat"><small>Profit wallet balance (internal accounting)</small><b id="profitAvailable">GHS 0.00</b></div>
+ <div class="stat"><small>Unreserved recorded profit (not cash)</small><b id="profitAvailable">GHS 0.00</b></div>
  <div class="stat"><small>Total profit earned</small><b id="profitEarned">GHS 0.00</b></div>
  <div class="stat"><small>Total actually withdrawn</small><b id="profitWithdrawn">GHS 0.00</b></div>
  <div class="stat"><small>Currently reserved</small><b id="profitReserved">GHS 0.00</b></div>
@@ -3017,10 +3017,11 @@ main{max-width:1180px;padding:25px 20px 55px}
  <div class="stat"><small>Verified business cash</small><b id="cashVerified">GHS 0.00</b></div>
  <div class="stat"><small>Separately funded business MoMo cash</small><b id="segregatedBusinessCash">GHS 0.00</b><span>Excludes XtoPay customer collections</span></div>
  <div class="stat"><small>Supplier wallet float (not withdrawable)</small><b id="supplierFloat">GHS 0.00</b></div>
- <div class="stat"><small>Net project result after recorded business expenses</small><b id="netProjectResult">GHS 0.00</b></div>
+ <div class="stat"><small>Recorded setup & business expenses</small><b id="recordedExpenses">GHS 0.00</b></div>
+ <div class="stat"><small>Net project result after recorded expenses</small><b id="netProjectResult">GHS 0.00</b></div>
  <div class="stat"><small>Safe withdrawable estimate</small><b id="safeWithdrawable">GHS 0.00</b></div>
 </div>
-<div class="notice">Only cash movements entered as verified settlements count as business cash. Supplier wallet float is shown separately. Successful checkout/top-up records and pending payments are not treated as settled payout cash. The net project result subtracts recorded setup, testing and other non-order expenses from gross order profit; unrecorded fees may reduce it further.</div>
+<div class="notice">Only cash movements entered as verified settlements count as business cash. Supplier wallet float is shown separately. Successful checkout/top-up records and pending payments are not treated as settled payout cash. Transaction profit shows the margin earned on completed orders and commission services. Recorded setup, testing and other business expenses are shown separately and are subtracted to calculate the net project result. This accounting result is not the same as cash available to withdraw; only separately verified business MoMo cash can fund an owner payout.</div>
 <h3 style="font-size:16px;margin:18px 0 8px">Record business cash movement or expense</h3>
 <div class="notice">Use this only after checking the actual receipt or account statement. Business MTN MoMo money-in entries have a separate verification step and must be real funds received from outside XtoPay customer collections. Never record customer deposits, customer top-ups or customer wallet funds as business profit cash. References must be unique.</div>
 <div class="grid">
@@ -4083,6 +4084,7 @@ async function loadProfitDashboard(){
  $('cashVerified').textContent=money(financial.verified_liquid_cash||0);
  $('segregatedBusinessCash').textContent=money(financial.segregated_business_cash||0);
  $('supplierFloat').textContent=money(financial.supplier_wallet_float||0);
+ $('recordedExpenses').textContent=money(financial.non_order_business_expenses||0);
  $('netProjectResult').textContent=money(financial.net_project_result_before_unrecorded_fees||0);
  $('safeWithdrawable').textContent=money(financial.safe_withdrawable_estimate||0);
  const allWithdrawals=wr.data||[],allLedger=l.data||[];
