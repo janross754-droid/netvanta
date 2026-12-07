@@ -3001,23 +3001,12 @@ main{max-width:1180px;padding:25px 20px 55px}
 </div>
 <div class="panel" id="profitManagementPanel">
 <div class="head"><div><h2 style="font-size:18px">Business Profit & MTN MoMo Withdrawals</h2><div class="muted">Your business profit is kept separate from customer wallet funds.</div></div><button id="refreshProfit" class="btn soft">Refresh profit</button></div>
-<div class="panel" style="margin:12px 0;border:1px solid #b9e7d5;background:#f2fbf7">
- <div class="head"><div><h3 style="margin:0;font-size:16px">XtoPay Customer Collections Balance (Live)</h3><div class="muted">This is customer payment money held by XtoPay. It is not NetVanta profit and must not be used for profit withdrawals.</div></div><span class="pill" style="color:#087f5b">Read only</span></div>
- <div class="grid">
-  <div class="stat"><small>Customer collections available at XtoPay</small><b id="xtopayLiveAvailable">Checking…</b></div>
-  <div class="stat"><small>Customer collections pending at XtoPay</small><b id="xtopayLivePending">Checking…</b></div>
- </div>
- <div id="xtopayLiveBalanceStatus" class="muted" role="status" aria-live="polite" style="margin-top:10px">Connecting securely to XtoPay…</div>
-</div>
 <h3 style="font-size:16px;margin:16px 0 8px">Business Cash & Expense Position</h3>
 <div class="grid">
  <div class="stat"><small>Verified business cash</small><b id="cashVerified">GHS 0.00</b></div>
  <div class="stat"><small>Separately funded business MoMo cash</small><b id="segregatedBusinessCash">GHS 0.00</b><span>Excludes XtoPay customer collections</span></div>
  <div class="stat"><small>Supplier wallet float (not withdrawable)</small><b id="supplierFloat">GHS 0.00</b></div>
- <div class="stat"><small>Customer wallet liability</small><b id="customerLiability">GHS 0.00</b></div>
- <div class="stat"><small>Net project result before unrecorded fees</small><b id="netProjectResult">GHS 0.00</b></div>
- <div class="stat"><small>Successful Xtopay top-ups without verified settlement</small><b id="xtopayUnsettled">GHS 0.00</b></div>
- <div class="stat"><small>Pending Xtopay top-ups</small><b id="xtopayPending">GHS 0.00</b></div>
+ <div class="stat"><small>Net project result after recorded business expenses</small><b id="netProjectResult">GHS 0.00</b></div>
  <div class="stat"><small>Safe withdrawable estimate</small><b id="safeWithdrawable">GHS 0.00</b></div>
 </div>
 <div class="notice">Only cash movements entered as verified settlements count as business cash. Supplier wallet float is shown separately. Successful checkout/top-up records and pending payments are not treated as settled payout cash. The net project result subtracts recorded setup, testing and other non-order expenses from gross order profit; unrecorded fees may reduce it further.</div>
@@ -4094,10 +4083,7 @@ async function loadProfitDashboard(){
  $('cashVerified').textContent=money(financial.verified_liquid_cash||0);
  $('segregatedBusinessCash').textContent=money(financial.segregated_business_cash||0);
  $('supplierFloat').textContent=money(financial.supplier_wallet_float||0);
- $('customerLiability').textContent=money(financial.customer_wallet_liability||0);
  $('netProjectResult').textContent=money(financial.net_project_result_before_unrecorded_fees||0);
- $('xtopayUnsettled').textContent=money(financial.xtopay_successful_topups_without_verified_settlement||0);
- $('xtopayPending').textContent=money(financial.xtopay_pending_topups||0);
  $('safeWithdrawable').textContent=money(financial.safe_withdrawable_estimate||0);
  const allWithdrawals=wr.data||[],allLedger=l.data||[];
  const withdrawals=allWithdrawals.filter(x=>!String(x.admin_note||'').startsWith('Test-only withdrawal cleared:'));
