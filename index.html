@@ -2738,7 +2738,94 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
 
 </style>
 
-</head><body class="session-pending">
+<style id="netvanta-cheapdata-inspired-storefront">
+:root{--nv-shop-ink:#17243a;--nv-shop-muted:#718096;--nv-shop-line:#e7edf3;--nv-shop-green:#087f5b;--nv-shop-green-dark:#06664a;--nv-shop-soft:#f4f8f6}
+body{background:#f6f8fa;color:var(--nv-shop-ink)}
+header.top{position:sticky;top:0;background:#fff;color:var(--nv-shop-ink);border-bottom:1px solid var(--nv-shop-line);box-shadow:0 3px 14px rgba(20,40,60,.035)}
+header.top .nav{max-width:1180px;min-height:70px;padding:10px 20px}
+header.top .brand{color:#17243a;font-size:21px;letter-spacing:-.5px}
+header.top .logo{background:linear-gradient(145deg,#0c9b6b,#087f5b);color:#fff;border-radius:12px}
+header.top .navright .light{background:#f0f5f3;color:#1d3a30}
+header.top .navright .primary{background:var(--nv-shop-green);color:#fff}
+header.top .navright .outline{border-color:#d9e4df!important;color:#31473f}
+header.top .iconbtn{border-color:#d9e4df;color:#31473f}
+.nv-hero{max-width:1180px;min-height:unset;margin:24px auto 0;padding:38px 42px 32px;display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;position:relative;overflow:hidden;background:linear-gradient(115deg,#fff 0%,#f5faf7 100%);color:var(--nv-shop-ink);border:1px solid #e7eee9;border-radius:24px;box-shadow:0 12px 32px rgba(25,55,40,.055)}
+.nv-hero-copy{position:relative;z-index:1;padding:8px 0}
+.nv-store-eyebrow{display:inline-flex;align-items:center;gap:9px;color:#087f5b;font-size:11px;font-weight:850;letter-spacing:1.5px}
+.nv-live-dot{width:8px;height:8px;border-radius:50%;background:#10a66c;box-shadow:0 0 0 4px #10a66c18}
+.nv-hero h1{margin:16px 0 12px;color:#17243a;font-size:clamp(42px,5.5vw,62px);line-height:1.02;letter-spacing:-2.6px;font-weight:900}
+.nv-hero h1 span{color:#087f5b}
+.nv-hero h2{margin:0;color:#34465b;font-size:clamp(17px,2vw,22px);line-height:1.35;font-weight:750}
+.nv-hero-copy>p{max-width:490px;margin:13px 0 22px;color:#6c7a8c;font-size:14px;line-height:1.7}
+.nv-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin:0}
+.nv-hero-actions .btn{min-height:47px;padding:12px 18px;border-radius:11px;font-size:13px}
+.nv-hero-actions .btn.primary{background:#087f5b;color:#fff;border:1px solid #087f5b}
+.nv-hero-actions .btn.light{background:#fff;color:#244136;border:1px solid #dce8e1}
+.nv-hero-trust{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;color:#647568;font-size:11px;font-weight:700}
+.nv-hero-art{position:relative;min-height:300px;display:flex;align-items:center;justify-content:center;overflow:visible}
+.nv-hero-art>img{display:block;width:min(100%,390px);max-height:360px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 18px 22px rgba(20,50,35,.13))}
+.nv-hero-float{position:absolute;right:0;bottom:24px;display:flex;align-items:center;gap:10px;padding:12px 15px;background:#fff;border:1px solid #e5eee8;border-radius:14px;box-shadow:0 10px 26px rgba(25,55,40,.1)}
+.nv-float-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#e9f7ef;color:#087f5b;font-size:19px}
+.nv-hero-float b,.nv-hero-float small{display:block}
+.nv-hero-float b{font-size:12px;color:#20372c}
+.nv-hero-float small{margin-top:3px;color:#7b8b80;font-size:10px}
+main{max-width:1180px;padding:25px 20px 55px}
+#welcomePanel.nv-storefront{margin:0 auto 18px;padding:8px 0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.nv-store-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 17px}
+.nv-section-kicker{color:#0b8b62;font-size:10px;font-weight:900;letter-spacing:1.35px}
+.nv-store-section-head h2{margin:6px 0 5px;color:#1b2a3d;font-size:25px;letter-spacing:-.7px}
+.nv-store-section-head p{margin:0;color:#7a8796;font-size:13px}
+.nv-store-country{padding:8px 11px;border:1px solid #e4ebe7;border-radius:99px;background:#fff;color:#5f7468;font-size:11px;font-weight:750;white-space:nowrap}
+.nv-network-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.nv-network-shop-card{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;min-height:112px;display:flex;align-items:center;gap:14px;padding:18px;background:#fff;border:1px solid #e5ebef;border-radius:17px;box-shadow:0 5px 18px rgba(20,40,60,.035)}
+.nv-network-shop-card:hover,.nv-network-shop-card:focus-visible{transform:translateY(-2px);border-color:#b9ddc9;box-shadow:0 9px 24px rgba(20,70,45,.09);outline:none}
+.nv-shop-brand{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;font-size:14px;font-weight:950}
+.nv-shop-mtn .nv-shop-brand{background:#ffe34d;color:#202020;border-radius:50%}
+.nv-shop-telecel .nv-shop-brand{background:#e51d3e;color:#fff;border-radius:50%}
+.nv-shop-at .nv-shop-brand{background:linear-gradient(145deg,#ed3346,#ff8c3a);color:#fff;border-radius:50%}
+.nv-shop-card-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
+.nv-shop-card-copy b{color:#1d2b3c;font-size:15px}
+.nv-shop-card-copy span{color:#7b8794;font-size:11px;line-height:1.4}
+.nv-shop-arrow{margin-left:auto;color:#0b8b62;font-size:22px;font-weight:800}
+.nv-store-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}
+.nv-store-benefits>div{display:flex;align-items:center;gap:11px;padding:15px 16px;background:#fff;border:1px solid #e9eef1;border-radius:14px}
+.nv-benefit-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:10px;background:#eaf6ef;color:#087f5b;font-weight:900}
+.nv-store-benefits b,.nv-store-benefits small{display:block}
+.nv-store-benefits b{font-size:12px;color:#27384a}
+.nv-store-benefits small{margin-top:4px;color:#7c8995;font-size:10px;line-height:1.4}
+.nv-store-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 21px;background:#edf7f1;border:1px solid #dcefe3;border-radius:16px}
+.nv-store-cta b,.nv-store-cta span{display:block}
+.nv-store-cta b{color:#1c3a2b;font-size:15px}
+.nv-store-cta span{margin-top:5px;color:#718278;font-size:11px}
+.nv-store-cta .btn{flex:0 0 auto;background:#087f5b;color:#fff;border-radius:10px;padding:12px 16px;font-size:12px}
+.foot{padding-top:8px}
+@media(max-width:760px){
+ .nv-hero{grid-template-columns:1fr;margin:14px 12px 0;padding:26px 22px 15px;gap:8px;border-radius:19px}
+ .nv-hero h1{font-size:clamp(40px,11vw,54px);letter-spacing:-1.8px}
+ .nv-hero h2{font-size:18px}
+ .nv-hero-copy>p{font-size:13px;margin-bottom:17px}
+ .nv-hero-art{min-height:225px;margin-top:0}
+ .nv-hero-art>img{width:min(100%,290px);max-height:255px}
+ .nv-hero-float{right:0;bottom:13px;padding:9px 11px}
+ .nv-hero-trust{gap:9px;font-size:10px}
+ main{padding:22px 14px 45px}
+ .nv-store-section-head{align-items:flex-start;flex-direction:column;gap:9px}
+ .nv-store-section-head h2{font-size:22px}
+ .nv-network-shop-grid{grid-template-columns:1fr;gap:9px}
+ .nv-network-shop-card{min-height:82px;padding:13px 14px}
+ .nv-shop-brand{width:42px;height:42px;flex-basis:42px}
+ .nv-store-benefits{grid-template-columns:1fr;gap:8px}
+ .nv-store-benefits>div{padding:12px}
+ .nv-store-cta{align-items:flex-start;flex-direction:column;padding:16px}
+ .nv-store-cta .btn{width:100%}
+ .nv-store-country{font-size:10px}
+}
+@media(min-width:761px) and (max-width:980px){
+ .nv-hero{padding:30px 28px}
+ .nv-hero-art{min-height:270px}
+ .nv-hero-art>img{max-height:310px}
+}
+</style></head><body class="session-pending">
 <script>/* Keep the public homepage visible if the session restore request stalls. A later successful restore still opens the customer dashboard. */setTimeout(function(){document.body.classList.remove("session-pending")},3000);</script>
 <header class="top"><div class="nav"><div class="brand"><span class="logo">N</span><span>NetVanta</span></div><div class="navright"><button type="button" id="menuOpen" class="iconbtn menu-trigger hidden" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><button type="button" id="profileOpen" class="profileBtn hidden" aria-label="Open profile">◎</button><button type="button" id="navLogin" class="light">Log in</button><button type="button" id="navSignup" class="primary">Create account</button><button type="button" id="adminOpen" class="light hidden">Admin</button><button type="button" id="navLogout" class="outline hidden">Log out</button></div></div></header>
 <div id="drawerShade" class="drawerShade hidden"></div>
@@ -2764,19 +2851,36 @@ body:has(#customerPanel:not(.hidden)) .chatFab{bottom:calc(70px + env(safe-area-
   <div class="drawer-support"><span class="drawer-support-icon">?</span><span><b>Need a hand?</b><small>Our support team is here to help.</small></span><button class="drawer-support-link" data-page="support" type="button">Get help <span>›</span></button></div>
   <div class="drawer-foot"><span class="drawer-foot-mark">N</span><span>NetVanta <small>Stay connected, effortlessly.</small></span></div>
 </aside>
-<section id="heroSection" class="hero top nv-hero">
+<section id="heroSection" class="nv-hero" aria-label="NetVanta data shop">
   <div class="nv-hero-copy">
-    <div class="eyebrow">STAY CONNECTED, EFFORTLESSLY</div>
-    <h1>STAY CONNECTED,<br><span>EFFORTLESSLY.</span></h1>
-    <h2>Data that keeps you moving.</h2>
-    <div class="nv-gold-rule"></div>
-    <p>Your next bundle, made simple.</p>
-    <div class="row nv-hero-actions"><button id="heroSignup" class="btn primary">Get Started Today&nbsp; →</button><button id="heroLogin" class="btn light">Log in</button></div>
+    <div class="nv-store-eyebrow"><span class="nv-live-dot"></span> GHANA DATA BUNDLES</div>
+    <h1>Your data.<br><span>Your way.</span></h1>
+    <h2>MTN, Telecel and AT bundles in one simple shop.</h2>
+    <p>Choose your network, pick a bundle and complete your order securely with NetVanta.</p>
+    <div class="row nv-hero-actions"><button id="heroSignup" class="btn primary">Shop data bundles&nbsp; →</button><button id="heroLogin" class="btn light">Log in</button></div>
+    <div class="nv-hero-trust"><span>✓ Clear bundle options</span><span>✓ Secure checkout</span><span>✓ Order support</span></div>
   </div>
-  <div class="nv-networks" aria-label="Available networks"><span class="nv-mtn">MTN</span><span class="nv-telecel">telecel</span><span class="nv-at">AT</span></div>
+  <div class="nv-hero-art">
+    <img src="assets/netvanta-hero-woman.jpg" alt="Customer using a smartphone to shop for data bundles" loading="eager">
+    <div class="nv-hero-float"><span class="nv-float-icon">▰</span><span><b>Stay connected</b><small>Bundles for your everyday</small></span></div>
+  </div>
 </section>
 <main>
-<section id="welcomePanel" class="panel"><div class="head"><div><h2>Your connection starts here</h2><div class="muted">Create your NetVanta account to access your customer dashboard and support.</div></div></div><div class="grid"><div class="stat"><small>Made for Ghana</small><b style="font-size:17px">Local networks</b><span>MTN · Telecel · AirtelTigo</span></div><div class="stat"><small>Help when you need it</small><b style="font-size:17px">Customer support</b><span>Start with our AI assistant or request an agent</span></div></div><p class="muted" style="margin:14px 0 0">Live data bundle purchases are available.<br>Secure wallet deposits are available through Xtopay hosted checkout.</p><p id="sessionDiagnostic" class="muted" aria-live="polite">Login check: saved session restored successfully.</p></section>
+<section id="welcomePanel" class="nv-storefront">
+  <div class="nv-store-section-head"><div><span class="nv-section-kicker">PICK YOUR NETWORK</span><h2>What would you like to buy?</h2><p>Choose a network to see the available data bundles after signing in.</p></div><span class="nv-store-country">🇬🇭 Made for Ghana</span></div>
+  <div class="nv-network-shop-grid" aria-label="Available data networks">
+    <article class="nv-network-shop-card nv-shop-mtn" role="button" tabindex="0" aria-label="Sign in to shop data" onclick="document.getElementById('heroSignup').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="nv-shop-brand">MTN</div><div class="nv-shop-card-copy"><b>MTN Data</b><span>Bundles for everyday browsing</span></div><span class="nv-shop-arrow">→</span></article>
+    <article class="nv-network-shop-card nv-shop-telecel" role="button" tabindex="0" aria-label="Sign in to shop data" onclick="document.getElementById('heroSignup').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="nv-shop-brand">T</div><div class="nv-shop-card-copy"><b>Telecel Data</b><span>Stay connected with Telecel</span></div><span class="nv-shop-arrow">→</span></article>
+    <article class="nv-network-shop-card nv-shop-at" role="button" tabindex="0" aria-label="Sign in to shop data" onclick="document.getElementById('heroSignup').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="nv-shop-brand">AT</div><div class="nv-shop-card-copy"><b>AT Data</b><span>Bundles for AirtelTigo users</span></div><span class="nv-shop-arrow">→</span></article>
+  </div>
+  <div class="nv-store-benefits">
+    <div><span class="nv-benefit-icon">▤</span><span><b>Choose your bundle</b><small>Browse available sizes and prices</small></span></div>
+    <div><span class="nv-benefit-icon">↗</span><span><b>Pay securely</b><small>Use the supported NetVanta checkout</small></span></div>
+    <div><span class="nv-benefit-icon">✓</span><span><b>Follow your order</b><small>Check your order status in your account</small></span></div>
+  </div>
+  <div class="nv-store-cta"><div><b>Ready to get connected?</b><span>Create an account to view live bundles and place an order.</span></div><button type="button" class="btn primary" onclick="document.getElementById('heroSignup').click()">Create your account&nbsp; →</button></div>
+  <p id="sessionDiagnostic" class="muted hidden" aria-live="polite">Login check: saved session restored successfully.</p>
+</section>
 <section id="authPanel" class="panel hidden"><div class="head"><div><h2 id="authTitle">Create Account</h2><div class="muted" id="authSub">Fill in the details below to get started.</div></div><button id="authClose" class="btn soft">Back</button></div>
 <div id="signupFields"><div class="row"><div class="field"><label>First Name*</label><input id="firstName" autocomplete="given-name" placeholder="First name"></div><div class="field"><label>Last Name*</label><input id="lastName" autocomplete="family-name" placeholder="Last name"></div></div><div class="field"><label>Email*</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Phone Number*</label><input id="phone" type="tel" autocomplete="tel" placeholder="+233550200000"><div class="muted">Used for account verification and order notifications. Enter your number with country code.</div><div class="row" style="margin-top:9px"><button type="button" id="sendSignupOtp" class="btn soft">Send SMS code</button></div><div id="signupOtpArea" class="hidden"><div class="field"><label for="signupOtpCode">Six-digit SMS code</label><input id="signupOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter verification code"></div><button type="button" id="verifySignupOtp" class="btn soft">Verify phone number</button></div><p id="signupOtpMsg" class="muted" aria-live="polite"></p></div><div class="field"><label>Country*</label><select id="country"><option value="">Select country</option><option>Ghana</option><option>Togo</option><option>Nigeria</option><option>Ivory Coast</option><option>Other</option></select></div><div class="field"><label>Referral Code (optional)</label><input id="referral" placeholder="Referral code"></div><div class="row"><div class="field"><label>Password*</label><input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div><div class="field"><label>Confirm Password*</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Confirm password"></div></div><p class="muted">By creating an account you agree to our <a href="terms.html" id="termsLink">Terms and Conditions</a> and <a href="privacy.html" id="privacyLink">Privacy Policy</a>.</p></div>
 <div id="loginFields" class="hidden"><div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password"></div><p style="text-align:right;margin: -6px 0 14px"><a href="#" id="forgotPasswordLink">Forgot password?</a></p></div>
