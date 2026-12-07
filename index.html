@@ -2777,7 +2777,8 @@ main{max-width:1180px;padding:25px 20px 55px}
 .nv-store-section-head p{margin:0;color:#7a8796;font-size:13px}
 .nv-store-country{padding:8px 11px;border:1px solid #e4ebe7;border-radius:99px;background:#fff;color:#5f7468;font-size:11px;font-weight:750;white-space:nowrap}
 .nv-network-shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.nv-network-shop-card{min-height:112px;display:flex;align-items:center;gap:14px;padding:18px;background:#fff;border:1px solid #e5ebef;border-radius:17px;box-shadow:0 5px 18px rgba(20,40,60,.035)}
+.nv-network-shop-card{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;min-height:112px;display:flex;align-items:center;gap:14px;padding:18px;background:#fff;border:1px solid #e5ebef;border-radius:17px;box-shadow:0 5px 18px rgba(20,40,60,.035)}
+.nv-network-shop-card:hover,.nv-network-shop-card:focus-visible{transform:translateY(-2px);border-color:#b9ddc9;box-shadow:0 9px 24px rgba(20,70,45,.09);outline:none}
 .nv-shop-brand{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;font-size:14px;font-weight:950}
 .nv-shop-mtn .nv-shop-brand{background:#ffe34d;color:#202020;border-radius:50%}
 .nv-shop-telecel .nv-shop-brand{background:#e51d3e;color:#fff;border-radius:50%}
@@ -2868,9 +2869,9 @@ main{max-width:1180px;padding:25px 20px 55px}
 <section id="welcomePanel" class="nv-storefront">
   <div class="nv-store-section-head"><div><span class="nv-section-kicker">PICK YOUR NETWORK</span><h2>What would you like to buy?</h2><p>Choose a network to see the available data bundles after signing in.</p></div><span class="nv-store-country">🇬🇭 Made for Ghana</span></div>
   <div class="nv-network-shop-grid" aria-label="Available data networks">
-    <article class="nv-network-shop-card nv-shop-mtn"><div class="nv-shop-brand">MTN</div><div class="nv-shop-card-copy"><b>MTN Data</b><span>Bundles for everyday browsing</span></div><span class="nv-shop-arrow">→</span></article>
-    <article class="nv-network-shop-card nv-shop-telecel"><div class="nv-shop-brand">T</div><div class="nv-shop-card-copy"><b>Telecel Data</b><span>Stay connected with Telecel</span></div><span class="nv-shop-arrow">→</span></article>
-    <article class="nv-network-shop-card nv-shop-at"><div class="nv-shop-brand">AT</div><div class="nv-shop-card-copy"><b>AT Data</b><span>Bundles for AirtelTigo users</span></div><span class="nv-shop-arrow">→</span></article>
+    <article class="nv-network-shop-card nv-shop-mtn" role="button" tabindex="0" aria-label="Sign in to shop data" onclick="document.getElementById('heroSignup').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="nv-shop-brand">MTN</div><div class="nv-shop-card-copy"><b>MTN Data</b><span>Bundles for everyday browsing</span></div><span class="nv-shop-arrow">→</span></article>
+    <article class="nv-network-shop-card nv-shop-telecel" role="button" tabindex="0" aria-label="Sign in to shop data" onclick="document.getElementById('heroSignup').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="nv-shop-brand">T</div><div class="nv-shop-card-copy"><b>Telecel Data</b><span>Stay connected with Telecel</span></div><span class="nv-shop-arrow">→</span></article>
+    <article class="nv-network-shop-card nv-shop-at" role="button" tabindex="0" aria-label="Sign in to shop data" onclick="document.getElementById('heroSignup').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="nv-shop-brand">AT</div><div class="nv-shop-card-copy"><b>AT Data</b><span>Bundles for AirtelTigo users</span></div><span class="nv-shop-arrow">→</span></article>
   </div>
   <div class="nv-store-benefits">
     <div><span class="nv-benefit-icon">▤</span><span><b>Choose your bundle</b><small>Browse available sizes and prices</small></span></div>
