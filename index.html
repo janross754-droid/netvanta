@@ -4110,10 +4110,12 @@ async function loadProfitDashboard(){
  $('profitWithdrawalRows').innerHTML=withdrawals.length?withdrawals.map(x=>{
   const canStart=x.status==='pending',canFinish=x.status==='processing'&&!x.external_reference;
   const canCheck=x.status==='processing'&&String(x.external_reference||'').startsWith('XTP-TR-');
+  const canCancelUnpaid=x.status==='processing'&&!x.external_reference;
   const payoutAction=canStart?'<button class="btn primary" data-profit-action="processing" data-profit-id="'+esc(x.id)+'">Start manual MoMo payout</button>':
    (canFinish?'<button class="btn primary" data-profit-action="paid" data-profit-id="'+esc(x.id)+'">Confirm MoMo payment</button>':
    (canCheck?'<button class="btn soft" data-profit-action="check" data-profit-id="'+esc(x.id)+'">Check legacy XtoPay transfer</button>':''));
-  const rejectAction=canStart?'<button class="btn danger" data-profit-action="rejected" data-profit-id="'+esc(x.id)+'">Reject</button>':'';
+  const rejectAction=canStart?'<button class="btn danger" data-profit-action="rejected" data-profit-id="'+esc(x.id)+'">Reject</button>':
+   (canCancelUnpaid?'<button class="btn danger" data-profit-action="rejected" data-profit-id="'+esc(x.id)+'">Cancel unpaid request & release funds</button>':'');
   const actions=[payoutAction,rejectAction].filter(Boolean).join(' ');
   return '<tr><td>'+date(x.created_at)+'</td><td>'+esc(x.recipient_phone)+'</td><td>'+esc(x.recipient_name)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.external_reference||'—')+'</td><td>'+ (actions||'—')+'</td></tr>';
  }).join(''):'<tr><td colspan="7" class="empty">No withdrawal requests yet.</td></tr>';
@@ -4180,10 +4182,11 @@ async function handleProfitWithdrawalAction(id,status){
   $('profitWithdrawalMsg').textContent='Manual MoMo payment recorded as paid with reference '+reference.trim()+'.';
   await loadProfitDashboard();return;
  }
- if(status==='rejected'&&!confirm('Reject this withdrawal and return its reserved amount to available profit?'))return;
- const {error}=await supabase.rpc('update_profit_withdrawal',{p_withdrawal_id:id,p_status:status,p_external_reference:null,p_admin_note:status==='rejected'?'Rejected by admin':null});
+ if(status==='rejected'&&!confirm('Cancel this unpaid withdrawal request? This will NOT send or record a payment. It will only release the reserved profit back to the available profit balance.'))return;
+ const adminNote=status==='rejected'?'Cancelled at owner request because no MTN MoMo payment was received. Reservation released; no payout was made.':'';
+ const {error}=await supabase.rpc('update_profit_withdrawal',{p_withdrawal_id:id,p_status:status,p_external_reference:null,p_admin_note:adminNote});
  if(error){$('profitWithdrawalMsg').textContent=error.message||'Could not update withdrawal.';return}
- $('profitWithdrawalMsg').textContent='Withdrawal rejected; reserved profit returned.';
+ $('profitWithdrawalMsg').textContent='Unpaid withdrawal cancelled; reserved profit release requested. Refreshing the verified balance…';
  await loadProfitDashboard();
 }
 async function loadSupplierStatusAudit(){
