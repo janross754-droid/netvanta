@@ -3046,7 +3046,7 @@ main{max-width:1180px;padding:25px 20px 55px}
 <div class="notice">Profit is added only after an order is confirmed completed and its actual supplier cost is recorded. Customer wallet balances and pending orders are never counted as profit. Withdrawal requests reserve available profit until paid or rejected.</div>
 <div class="notice" style="background:#eef5ff;border-color:#cfe0ff;color:#174b91">
  <strong>Xtopay live withdrawal connection</strong><br>
- Approved MTN MoMo profit withdrawals can be submitted through Xtopay. Live sending remains OFF in Xtopay until the account owner enables it. Every live payout requires a separate administrator confirmation here; pending transfers remain reserved until Xtopay confirms the final result.
+ Approved MTN MoMo profit withdrawals can be submitted through Xtopay. Live sending remains OFF in Xtopay until the account owner enables it. Profit withdrawals are handled manually from a separately funded business/profit source. XtoPay customer collections are not used for these payouts.
 </div>
 <h3 style="font-size:16px;margin-top:18px">Withdraw to MTN MoMo</h3>
 <div class="grid">
@@ -3059,7 +3059,7 @@ main{max-width:1180px;padding:25px 20px 55px}
 <div class="tablewrap"><table><thead><tr><th>Date</th><th>MTN MoMo number</th><th>Account name</th><th>Amount</th><th>Status</th><th>Transfer reference</th><th>Action</th></tr></thead><tbody id="profitWithdrawalRows"><tr><td colspan="7" class="empty">Loading withdrawals…</td></tr></tbody></table></div>
 <h3 style="font-size:16px;margin-top:22px">Profit ledger</h3>
 <div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Details</th></tr></thead><tbody id="profitLedgerRows"><tr><td colspan="4" class="empty">Loading profit records…</td></tr></tbody></table></div>
-<div class="notice">Xtopay payout processing is connected. Pending withdrawals require an administrator to confirm the live transfer. NetVanta checks the provider reference and only marks a payout paid after Xtopay confirms success; failed or declined transfers release the reserved profit.</div>
+<div class="notice">Manual payout only: start a withdrawal, send the MTN MoMo payment separately from dedicated business/profit funds, then record the real transaction reference after payment is confirmed. NetVanta never uses XtoPay customer collections for profit withdrawals.</div>
 </div>
 <div class="panel" id="integrationReadinessPanel"><div class="head"><div><h2 style="font-size:18px">Integration Readiness</h2><div class="muted">Live customer payments and data delivery are connected. Administrator MTN MoMo profit withdrawals are connected to Xtopay\'s Transfers API.</div></div></div><div class="notice">Xtopay: hosted checkout and payment confirmation are connected. KiNG FLEXY: live data delivery and automatic order-status checks are connected. Customer refunds are manual: only refund a genuine failed order after an admin personally confirms that KiNG FLEXY has returned the supplier funds.</div></div>
 <div class="panel" id="pricingManagerPanel"><div class="head"><div><h2 style="font-size:18px">Product & Pricing Manager</h2><div class="muted">Add bundles and update your selling prices. Changes are saved in the database.</div></div><button id="checkKingFlexyWallet" class="btn soft">Check supplier API</button><button id="fetchLiveKingFlexy" class="btn primary">Fetch live packages</button><button id="syncKingFlexy" class="btn soft">Import sandbox packages</button><button id="refreshCatalog" class="btn soft">Refresh prices</button></div><div class="grid"><div class="field"><label>Network</label><select id="catalogNetwork"><option>MTN</option><option>Telecel</option><option>AirtelTigo</option><option>AT</option><option>MTN Fibre</option></select></div><div class="field"><label>Product type</label><select id="catalogType"><option value="data">Data</option><option value="airtime">Airtime</option></select></div><div class="field"><label>Bundle / product name</label><input id="catalogName" placeholder="e.g. 5GB Bundle"></div><div class="field"><label>Bundle size (GB, optional)</label><input id="catalogGb" type="number" min="0" step="0.01" placeholder="e.g. 5"></div><div class="field"><label>Supplier cost (GHS)</label><input id="catalogCost" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="field"><label>Your selling price (GHS)</label><input id="catalogPrice" type="number" min="0.01" step="0.01" placeholder="0.00"></div></div><input id="catalogId" type="hidden"><div class="row"><button id="saveCatalog" class="btn primary">Save product / price</button><button id="clearCatalog" class="btn soft">Clear form</button></div><p id="catalogMsg" class="muted"></p><div class="tablewrap"><table><thead><tr><th>Network</th><th>Product</th><th>Supplier cost</th><th>Selling price</th><th>Margin</th><th>Status</th><th>Action</th></tr></thead><tbody id="catalogRows"><tr><td colspan="7" class="empty">Loading catalogue…</td></tr></tbody></table></div><div class="notice">The 40 approved customer prices are active in the catalogue. Live customer checkout is enabled. The approved customer prices are active; continue monitoring live orders and supplier delivery. Sandbox imports remain hidden drafts.</div><p id="kingFlexyStatus" class="muted" aria-live="polite">Supplier API status has not been checked yet.</p><div id="liveCatalogReview" class="panel" style="margin-top:16px;display:none"><div class="head"><div><h3 style="font-size:17px;margin:0">Live KiNG FLEXY package review</h3><div class="muted" id="liveCatalogMeta">Live supplier costs only. No prices have been changed.</div></div><button id="saveLiveDrafts" class="btn primary">Save priced packages as hidden drafts</button></div><p class="muted">Enter a different profit for each package. The selling price is calculated automatically. Only packages with a profit entered will be saved; all saved packages remain hidden until you activate them.</p><div class="tablewrap"><table><thead><tr><th>Network</th><th>Package</th><th>Supplier cost</th><th>Your profit</th><th>Proposed selling price</th></tr></thead><tbody id="liveCatalogRows"></tbody></table></div><p id="liveCatalogMsg" class="muted"></p></div>
@@ -4106,11 +4106,13 @@ async function loadProfitDashboard(){
  $('profitWithdrawn').textContent=money(walletRow.total_withdrawn);
  $('profitReserved').textContent=money(reserved);
  $('profitWithdrawalRows').innerHTML=withdrawals.length?withdrawals.map(x=>{
-  const canSend=x.status==='pending',canCheck=x.status==='processing',canReject=x.status==='pending';
-  const transferAction=canSend?'<button class="btn primary" data-profit-action="send" data-profit-id="'+esc(x.id)+'">Send via Xtopay LIVE</button>':
-   (canCheck?'<button class="btn soft" data-profit-action="'+(x.external_reference?'check':'recover')+'" data-profit-id="'+esc(x.id)+'">'+(x.external_reference?'Check Xtopay status':'Recover Xtopay submission')+'</button>':'');
-  const rejectAction=canReject?'<button class="btn danger" data-profit-action="rejected" data-profit-id="'+esc(x.id)+'">Reject</button>':'';
-  const actions=[transferAction,rejectAction].filter(Boolean).join(' ');
+  const canStart=x.status==='pending',canFinish=x.status==='processing'&&!x.external_reference;
+  const canCheck=x.status==='processing'&&String(x.external_reference||'').startsWith('XTP-TR-');
+  const payoutAction=canStart?'<button class="btn primary" data-profit-action="processing" data-profit-id="'+esc(x.id)+'">Start manual MoMo payout</button>':
+   (canFinish?'<button class="btn primary" data-profit-action="paid" data-profit-id="'+esc(x.id)+'">Confirm MoMo payment</button>':
+   (canCheck?'<button class="btn soft" data-profit-action="check" data-profit-id="'+esc(x.id)+'">Check legacy XtoPay transfer</button>':''));
+  const rejectAction=canStart?'<button class="btn danger" data-profit-action="rejected" data-profit-id="'+esc(x.id)+'">Reject</button>':'';
+  const actions=[payoutAction,rejectAction].filter(Boolean).join(' ');
   return '<tr><td>'+date(x.created_at)+'</td><td>'+esc(x.recipient_phone)+'</td><td>'+esc(x.recipient_name)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.external_reference||'—')+'</td><td>'+ (actions||'—')+'</td></tr>';
  }).join(''):'<tr><td colspan="7" class="empty">No withdrawal requests yet.</td></tr>';
  $('profitLedgerRows').innerHTML=ledger.length?ledger.map(x=>'<tr><td>'+date(x.created_at)+'</td><td>'+esc(x.entry_type.replace(/_/g,' '))+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.description||'—')+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">No settled profit recorded yet. Profit appears here after a completed order has its actual supplier cost confirmed.</td></tr>';
@@ -4147,30 +4149,30 @@ async function requestProfitWithdrawal(){
  await loadProfitDashboard();
 }
 async function handleProfitWithdrawalAction(id,status){
- if(['send','recover','check'].includes(status)){
-  const row=await supabase.from('profit_withdrawals').select('amount,recipient_phone,recipient_name,status,external_reference').eq('id',id).maybeSingle();
-  if(row.error||!row.data){$('profitWithdrawalMsg').textContent='Could not load this withdrawal. Refresh and try again.';return}
-  const x=row.data,shouldSubmit=status==='send'||status==='recover';
-  if(shouldSubmit&&!confirm('LIVE XTOPAY PAYOUT: Submit '+money(x.amount)+' to '+x.recipient_name+' at '+x.recipient_phone+'? Real money may move if Xtopay accepts. This cannot be undone. Continue only if these details are correct.'))return;
-  $('profitWithdrawalMsg').textContent=shouldSubmit?'Submitting or safely recovering the live Xtopay payout…':'Checking the existing Xtopay transfer status…';
-  const {data,error}=await supabase.functions.invoke('xtopay-profit-withdrawal',{body:{withdrawal_id:id,action:shouldSubmit?'send':'check',confirm_live:shouldSubmit}});
-  if(error){
-   let detail=error.message||'Xtopay payout could not be processed.';
-   try{const body=await error.context.json();detail=body.error||body.message||detail}catch{}
-   $('profitWithdrawalMsg').textContent='Xtopay payout not confirmed: '+detail;
-   await loadProfitDashboard();
-   return;
-  }
-  if(!data?.success){$('profitWithdrawalMsg').textContent=data?.error||'Xtopay did not confirm the payout.';await loadProfitDashboard();return}
-  $('profitWithdrawalMsg').textContent=(data.note||'Xtopay transfer checked.')+' Reference: '+(data.reference||'—')+'. Provider status: '+(data.provider_status||'unknown')+'.';
-  await loadProfitDashboard();
-  return;
+ if(status==='check'){
+  const {data,error}=await supabase.functions.invoke('xtopay-profit-withdrawal',{body:{withdrawal_id:id,action:'check'}});
+  if(error){let detail=error.message||'Could not check the old transfer.';try{const body=await error.context.json();detail=body.error||body.message||detail}catch{}$('profitWithdrawalMsg').textContent='Legacy transfer check: '+detail;await loadProfitDashboard();return}
+  $('profitWithdrawalMsg').textContent=(data?.note||'Legacy transfer checked.')+' Reference: '+(data?.reference||'—')+'.';
+  await loadProfitDashboard();return;
+ }
+ if(status==='processing'){
+  if(!confirm('Start a MANUAL MTN MoMo payout for this request? This only changes its status to processing. It will NOT send money through XtoPay. Send the payment separately from a separately funded business/profit source.'))return;
+  const {error}=await supabase.rpc('update_profit_withdrawal',{p_withdrawal_id:id,p_status:'processing',p_external_reference:null,p_admin_note:'Manual MTN MoMo payout workflow. No XtoPay customer-deposit transfer submitted.'});
+  if(error){$('profitWithdrawalMsg').textContent=error.message||'Could not start manual payout.';return}
+  $('profitWithdrawalMsg').textContent='Manual payout started. No money has been sent by NetVanta; make the MoMo payment separately, then confirm it here.';
+  await loadProfitDashboard();return;
+ }
+ if(status==='paid'){
+  if(!confirm('Only continue if you have ALREADY sent the MTN MoMo payment from a separate business/profit funding source and the recipient received it. NetVanta will record this request as paid.'))return;
+  const reference=prompt('Enter the actual MTN MoMo payment transaction reference:');
+  if(!reference||!reference.trim()){$('profitWithdrawalMsg').textContent='Payment not recorded. A real MoMo transaction reference is required.';return}
+  const {error}=await supabase.rpc('update_profit_withdrawal',{p_withdrawal_id:id,p_status:'paid',p_external_reference:reference.trim(),p_admin_note:'Manual MTN MoMo payment confirmed by administrator; reference recorded.'});
+  if(error){$('profitWithdrawalMsg').textContent=error.message||'Could not confirm manual payment.';return}
+  $('profitWithdrawalMsg').textContent='Manual MoMo payment recorded as paid with reference '+reference.trim()+'.';
+  await loadProfitDashboard();return;
  }
  if(status==='rejected'&&!confirm('Reject this withdrawal and return its reserved amount to available profit?'))return;
- const {error}=await supabase.rpc('update_profit_withdrawal',{
-  p_withdrawal_id:id,p_status:status,p_external_reference:null,
-  p_admin_note:status==='rejected'?'Rejected by admin':null
- });
+ const {error}=await supabase.rpc('update_profit_withdrawal',{p_withdrawal_id:id,p_status:status,p_external_reference:null,p_admin_note:status==='rejected'?'Rejected by admin':null});
  if(error){$('profitWithdrawalMsg').textContent=error.message||'Could not update withdrawal.';return}
  $('profitWithdrawalMsg').textContent='Withdrawal rejected; reserved profit returned.';
  await loadProfitDashboard();
