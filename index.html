@@ -4347,8 +4347,8 @@ function startCustomerNotificationUpdates(){stopCustomerNotificationUpdates();if
 $('customerNotificationsBtn').onclick=()=>{const panel=$('customerNotificationsPanel'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('customerNotificationsBtn').setAttribute('aria-expanded',String(opening));if(opening)loadCustomerNotifications()};
 $('customerNotificationsClose').onclick=()=>{$('customerNotificationsPanel').classList.add('hidden');$('customerNotificationsBtn').setAttribute('aria-expanded','false')};
 document.addEventListener('click',e=>{if(!e.target.closest('.customer-notification-wrap')){$('customerNotificationsPanel').classList.add('hidden');$('customerNotificationsBtn').setAttribute('aria-expanded','false')}});
-async function enterApp(u){if(!u)return;user=u;orders=[];customerCommissionOrders=[];customerCommissionOrdersLoaded=false;isAdmin=(u.email||'').toLowerCase()===ADMIN;page(isAdmin?'adminPanel':'customerPanel');try{if(isAdmin){await renderAdmin()}else{await loadProfile();await loadWallet();await loadOrders();await loadCustomerNotifications();startCustomerNotificationUpdates();await handleXtopayReturn()}}catch(e){console.error('NetVanta account loading failed:',e);alert('Your session is active, but some account details could not load: '+(e?.message||String(e))+'. Your login has not been cleared. Please try Refresh.')}}
-async function leaveApp(){stopCustomerNotificationUpdates();stopAdminNotificationUpdates();adminNotifications=[];customerNotifications=[];await supabase.auth.signOut();user=null;isAdmin=false;profile=null;wallet=0;orders=[];customerCommissionOrders=[];customerCommissionOrdersLoaded=false;transactions=[];page('welcomePanel')}
+async function enterApp(u){if(!u)return;user=u;orders=[];customerCommissionOrders=[];customerCommissionOrdersLoaded=false;isAdmin=(u.email||'').toLowerCase()===ADMIN;document.getElementById('netvantaMaintenance')?.classList.toggle('hidden',isAdmin);page(isAdmin?'adminPanel':'customerPanel');try{if(isAdmin){await renderAdmin()}else{await loadProfile();await loadWallet();await loadOrders();await loadCustomerNotifications();startCustomerNotificationUpdates();await handleXtopayReturn()}}catch(e){console.error('NetVanta account loading failed:',e);alert('Your session is active, but some account details could not load: '+(e?.message||String(e))+'. Your login has not been cleared. Please try Refresh.')}}
+async function leaveApp(){stopCustomerNotificationUpdates();stopAdminNotificationUpdates();adminNotifications=[];customerNotifications=[];await supabase.auth.signOut();user=null;isAdmin=false;document.getElementById('netvantaMaintenance')?.classList.remove('hidden');profile=null;wallet=0;orders=[];customerCommissionOrders=[];customerCommissionOrdersLoaded=false;transactions=[];page('welcomePanel')}
 function openAuth(signup){page('authPanel');$('signupFields').classList.toggle('hidden',!signup);$('loginFields').classList.toggle('hidden',signup);$('authTitle').textContent=signup?'Create Account':'Log in';$('authSub').textContent=signup?'Verify your phone number by SMS before creating your account.':'Enter your email and password to continue.';$('authSubmit').textContent=signup?'Create Account':'Log in';$('authSwitch').textContent=signup?'I already have an account':'Create an account';$('authMsg').textContent='';$('authPanel').dataset.signup=signup?'yes':'no';if(signup){signupOtpChallenge=null;signupOtpVerifiedPhone=null;signupOtpToken=null;$('signupOtpArea').classList.add('hidden');$('signupOtpMsg').textContent=''}}
 async function sendSignupOtp(){const phone=normalizeOtpPhone($('phone').value);if(!phone){$('signupOtpMsg').textContent='Enter a valid phone number, e.g. +233550200000.';return}$('sendSignupOtp').disabled=true;$('signupOtpMsg').textContent='Sending SMS code...';const {data,error}=await supabase.functions.invoke('phone-otp',{body:{action:'send',purpose:'signup',phone}});$('sendSignupOtp').disabled=false;if(error||!data?.challenge_id){$('signupOtpMsg').textContent=await otpErrorMessage(error,'Could not send the code. Please try again.');return}signupOtpChallenge=data.challenge_id;signupOtpVerifiedPhone=null;signupOtpToken=null;$('phone').value=phone;$('signupOtpArea').classList.remove('hidden');$('signupOtpMsg').textContent='Code sent. It expires in 5 minutes.'}
 async function verifySignupOtp(){const phone=normalizeOtpPhone($('phone').value),code=$('signupOtpCode').value.trim();if(!phone||!signupOtpChallenge){$('signupOtpMsg').textContent='Send a new code first.';return}if(!/^\d{6}$/.test(code)){$('signupOtpMsg').textContent='Enter the six-digit code.';return}$('verifySignupOtp').disabled=true;$('signupOtpMsg').textContent='Verifying...';const {data,error}=await supabase.functions.invoke('phone-otp',{body:{action:'verify',purpose:'signup',phone,challenge_id:signupOtpChallenge,code}});$('verifySignupOtp').disabled=false;if(error||!data?.verification_token){$('signupOtpMsg').textContent=await otpErrorMessage(error,'Code could not be verified. Please try again.');return}signupOtpToken=data.verification_token;signupOtpVerifiedPhone=phone;$('phone').value=phone;$('signupOtpMsg').textContent='Phone number verified successfully.'}
@@ -5037,5 +5037,53 @@ input:focus,select:focus,textarea:focus{outline-color:#45a77f!important;border-c
  #adminPanel .admin-mobile-nav{border-color:#d9ebe1!important}
 }
 </style>
+
+
+<style id="netvanta-maintenance-screen-style">
+#netvantaMaintenance{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,#e4f5ec 0,#f5f8f6 48%,#edf4ef 100%);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17352a}
+#netvantaMaintenance.hidden{display:none!important}
+#netvantaMaintenance .maintenance-card{width:min(100%,480px);padding:38px 28px 30px;text-align:center;background:#fff;border:1px solid #dcebe1;border-radius:26px;box-shadow:0 24px 70px rgba(13,67,43,.12)}
+#netvantaMaintenance .maintenance-mark{width:66px;height:66px;margin:0 auto 22px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(135deg,#087f5b,#43b581);color:#fff;font-size:31px;font-weight:900;box-shadow:0 10px 25px rgba(8,127,91,.2)}
+#netvantaMaintenance .maintenance-kicker{font-size:10px;font-weight:850;letter-spacing:2px;color:#087f5b}
+#netvantaMaintenance h1{margin:12px 0 12px;font-size:clamp(25px,6vw,34px);line-height:1.15;letter-spacing:-1px;color:#17352a}
+#netvantaMaintenance p{margin:0 auto;color:#687c70;font-size:14px;line-height:1.75;max-width:360px}
+#netvantaMaintenance .maintenance-status{display:inline-flex;align-items:center;gap:8px;margin:24px 0 0;padding:9px 13px;border-radius:999px;background:#edf7f1;color:#087f5b;font-size:11px;font-weight:800}
+#netvantaMaintenance .maintenance-dot{width:8px;height:8px;border-radius:50%;background:#22a36e;box-shadow:0 0 0 4px #22a36e20}
+#netvantaMaintenance .maintenance-foot{margin-top:24px;padding-top:18px;border-top:1px solid #edf1ed;color:#91a097;font-size:11px}
+#netvantaMaintenance .maintenance-admin{display:inline-block;margin-top:16px;border:0;background:transparent;color:#84958b;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){#netvantaMaintenance{padding:18px}#netvantaMaintenance .maintenance-card{padding:32px 22px 25px;border-radius:22px}}
+</style>
+<section id="netvantaMaintenance" role="status" aria-live="polite" aria-label="NetVanta system maintenance">
+ <div class="maintenance-card">
+  <div class="maintenance-mark">N</div>
+  <div class="maintenance-kicker">NETVANTA SERVICE NOTICE</div>
+  <h1>System Under Maintenance</h1>
+  <p>We're currently making improvements to NetVanta to serve you better. Our services are temporarily unavailable while we work behind the scenes. Please check back shortly. Thank you for your patience.</p>
+  <div class="maintenance-status"><span class="maintenance-dot"></span> Maintenance in progress</div>
+  <div class="maintenance-foot">NetVanta · Stay connected, effortlessly.</div>
+  <button type="button" class="maintenance-admin" id="netvantaMaintenanceAdmin">Administrator access</button>
+ </div>
+</section>
+<script id="netvanta-maintenance-screen-script">
+(function(){
+ var screen=document.getElementById('netvantaMaintenance');
+ var adminButton=document.getElementById('netvantaMaintenanceAdmin');
+ if(!screen||!adminButton)return;
+ adminButton.addEventListener('click',function(){
+  screen.classList.add('hidden');
+  var login=document.getElementById('navLogin');
+  if(login)login.click();
+ });
+ var close=document.getElementById('authClose');
+ if(close)close.addEventListener('click',function(){
+  if(!window.user||!window.isAdmin)screen.classList.remove('hidden');
+ });
+ document.addEventListener('click',function(e){
+  if(e.target&&e.target.closest&&e.target.closest('#navLogout')){
+   screen.classList.remove('hidden');
+  }
+ },true);
+})();
+</script>
 
 </body></html>
